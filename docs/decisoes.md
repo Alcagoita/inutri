@@ -4,6 +4,12 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 30 de novembro de 2026 — região da Supabase
+
+- **Decisão:** a Supabase fica na região **West EU (Irlanda)**, em vez de Frankfurt. O projeto de teste já foi criado na Irlanda; o de produção vai para a mesma região.
+- **Quem:** Olegário Nascimento.
+- **Porquê:** a Irlanda está na UE, por isso os dados de saúde continuam na Europa (RGPD e regra 12 do CLAUDE.md). O projeto já existia nessa região e fica um pouco mais perto de Portugal; Frankfurt não tinha nenhuma vantagem que justificasse recriá-lo.
+
 ## 28 de novembro de 2026 — endereço temporário do website
 
 - **Decisão:** enquanto a app não tem nome nem domínio, o website de teste funciona no endereço gratuito do **Cloudflare Pages** (`<projeto>.pages.dev`), ligado ao projeto Supabase de **teste**. Cada pull request tem também um link de pré-visualização próprio. Quando houver nome, compra-se o domínio e liga-se no Cloudflare; o endereço `pages.dev` continua a funcionar.
@@ -35,7 +41,7 @@ Decididos pelo Olegário Nascimento ao rever as tarefas INU-5 a INU-28. O modelo
 Brainstorming de arquitetura com o Olegário Nascimento. Desbloqueia a [INU-5](https://olegarioncnascimento.atlassian.net/browse/INU-5).
 
 ### Servidor e base de dados
-- **Decisão:** **Supabase**, alojado na região da UE (Frankfurt): base de dados PostgreSQL, autenticação, armazenamento de ficheiros e regras de acesso por linha. Dois projetos separados: **teste** (só dados inventados) e **produção**.
+- **Decisão:** **Supabase**, alojado na região da UE (Frankfurt; **mudado para a Irlanda a 30/11/2026**, ver acima): base de dados PostgreSQL, autenticação, armazenamento de ficheiros e regras de acesso por linha. Dois projetos separados: **teste** (só dados inventados) e **produção**.
 - **Quem:** Olegário Nascimento.
 - **Porquê:** é o caminho com menos trabalho para uma equipa de duas pessoas: base de dados, login, ficheiros e permissões num só serviço, com os dados guardados na Europa. O PostgreSQL encaixa nos dados (pacientes → planos → refeições → alimentos, medições com data).
 - **Notas:** a Supabase é uma empresa americana; os dados ficam na região europeia. Assinar o acordo de tratamento de dados (DPA) da Supabase antes de entrarem dados reais. As regras partilhadas (somas do plano, perguntas do feedback) ficam na base de dados, para a app e o website calcularem igual. Cada paciente pertence a uma profissional nos dados desde o início, a pensar no gestor da equipa.

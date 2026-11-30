@@ -57,7 +57,7 @@ Decidido em [INU-3](https://olegarioncnascimento.atlassian.net/browse/INU-3). O 
 ## Tecnologia e forma de trabalhar
 - **App:** Kotlin Multiplatform, para Android e iPhone. Lê sem internet; pede Face ID ou impressão digital ao abrir.
 - **Website:** React + TypeScript.
-- **Servidor e base de dados:** Supabase na UE (Frankfurt), com um projeto de teste e outro de produção. Emails pela Brevo (UE); erros pelo Sentry (UE). Detalhe em [decisoes.md](decisoes.md), "arquitetura técnica".
+- **Servidor e base de dados:** Supabase na UE (Irlanda), com um projeto de teste e outro de produção. Emails pela Brevo (UE); erros pelo Sentry (UE). Detalhe em [decisoes.md](decisoes.md), "arquitetura técnica".
 - **Código:** https://github.com/Alcagoita/inutri (público).
 - **Tarefas:** Jira, projeto **INU**, num quadro com quatro colunas: To do, In development, Testing, Done.
 - Cada mudança nasce de uma tarefa, vai num branch com o nome da tarefa (`INU-12-…`) e chega por pull request a `develop`. As verificações têm de passar, o outro dono aprova, e qualquer um dos dois decide quando entra.
