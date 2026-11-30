@@ -1,5 +1,5 @@
 # Tests on every PR and on pushes to main/develop.
-# Keep the job name "test": the merge rules require it. It runs the website (npm), the app (Gradle) and the database (supabase/tests).
+# Keep the job name "test": the merge rules require it. It runs the app (Gradle). The website and the database are tested in inutri-web.
 name: ci
 on:
   pull_request:
@@ -17,19 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Website (web/): unit tests, type check and production build.
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: web/.node-version
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Website tests and build
-        working-directory: web
-        run: |
-          npm ci
-          npm test
-          npm run build
-
       # App (app/): Kotlin Multiplatform shared tests and the Android build. iOS is built in the "ios" job.
       - uses: actions/setup-java@v4
         with:
@@ -40,14 +27,6 @@ jobs:
         working-directory: app
         run: ./gradlew check :androidApp:assembleDebug --stacktrace
 
-      # Database (supabase/): migrations, seed and the pgTAP access-rule tests on a local Supabase.
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-      - name: Database tests
-        run: |
-          supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
-          supabase test db
 
   ios:
     name: ios
