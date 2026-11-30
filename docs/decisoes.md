@@ -6,7 +6,7 @@ As mais recentes ficam no topo.
 
 ## 30 de novembro de 2026 — conta Cloudflare
 
-- **Decisão:** o website de teste publica-se no **Cloudflare Pages da conta do Olegário**, que já está configurada. O projeto Pages chama-se `inutri` (nome provisório) e liga-se ao repositório `Alcagoita/inutri` pela integração com o GitHub: publica a partir de `develop` e cria um link de pré-visualização em cada pull request. A Inês entra como membro da conta. Se for preciso, muda-se de conta depois.
+- **Decisão:** o website de teste publica-se no **Cloudflare Pages da conta do Olegário**, que já está configurada. O projeto Pages chama-se `inutri` (nome provisório) e liga-se ao repositório do website, `Alcagoita/inutri-web` (separado a 30/11/2026, INU-35), pela integração com o GitHub: publica a partir de `develop` e cria um link de pré-visualização em cada pull request. A Inês entra como membro da conta. Se for preciso, muda-se de conta depois.
 - **Quem:** Olegário Nascimento.
 - **Porquê:** a conta já existe e o repositório também é dele, por isso a ligação faz-se sem chaves guardadas no repositório. Não há nome nem domínio, e o endereço `pages.dev` não precisa de nenhum dos dois.
 
