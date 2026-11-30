@@ -1,0 +1,5 @@
+// APP_NAME comes from the one place that holds the app's name (see config/README.md).
+#include "../../../config/app.properties"
+
+TEAM_ID=
+BUNDLE_ID=com.inutri.app

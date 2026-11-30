@@ -1,0 +1,4 @@
+# Copy to local.properties (git ignores it). sdk.dir is filled in by Android Studio.
+# Supabase test project: Project Settings → API. The publishable key only works with the row-level security rules.
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=
