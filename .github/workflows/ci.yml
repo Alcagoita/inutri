@@ -1,27 +1,44 @@
-# Installed by the framework setup. Unit tests on every PR and on pushes to main/develop.
-# Stack: Kotlin Multiplatform (Gradle). Keep the job name "test": the merge rules require it.
+# Tests on every PR and on pushes to main/develop.
+# Keep the job name "test": the merge rules require it. It runs the app (Gradle). The website and the database are tested in inutri-web.
 name: ci
 on:
   pull_request:
   push:
     branches: [main, develop]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # App (app/): Kotlin Multiplatform shared tests and the Android build. iOS is built in the "ios" job.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: App tests
+        working-directory: app
+        run: ./gradlew check :androidApp:assembleDebug --stacktrace
+
+
+  ios:
+    name: ios
+    runs-on: macos-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests
-        run: |
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew check --stacktrace
-          else
-            echo "No Gradle project yet. Add tests with the first ticket that has logic."
-          fi
+      - name: Build the iOS app for the simulator
+        working-directory: app/iosApp
+        run: xcodebuild -scheme iosApp -configuration Debug -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO build
