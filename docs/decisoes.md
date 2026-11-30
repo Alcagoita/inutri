@@ -4,6 +4,12 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 30 de novembro de 2026 — dois repositórios
+
+- **Decisão:** o projeto passa a ter **dois repositórios**. O `inutri` fica com a app da paciente (Kotlin Multiplatform) e com a **única cópia** dos documentos do produto (CLAUDE.md, decisões, modelo de dados, plano, mockups). O novo **`inutri-web`** (público) fica com o website (React) e a base de dados (`supabase/`). Os dois usam o mesmo Jira (INU), as mesmas regras de merge e o mesmo projeto Supabase de teste. Uma mudança ao modelo de dados é primeiro um pull request no `inutri` (docs/modelo-de-dados.md) e depois a migração no `inutri-web`.
+- **Quem:** Olegário Nascimento.
+- **Porquê:** app e website num só repositório iam ficar difíceis de manter em poucos dias. A base de dados fica com o website porque é o lado da nutricionista que mais a muda; os documentos ficam num só sítio para não divergirem.
+
 ## 30 de novembro de 2026 — conta Cloudflare
 
 - **Decisão:** o website de teste publica-se no **Cloudflare Pages da conta do Olegário**, que já está configurada. O projeto Pages chama-se `inutri` (nome provisório) e liga-se ao repositório do website, `Alcagoita/inutri-web` (separado a 30/11/2026, INU-35), pela integração com o GitHub: publica a partir de `develop` e cria um link de pré-visualização em cada pull request. A Inês entra como membro da conta. Se for preciso, muda-se de conta depois.
