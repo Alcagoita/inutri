@@ -1,6 +1,6 @@
 # inutri — data model (first version)
 
-The single source for tables, fields and access rules. Every task that touches data builds on this file; a change to it goes in its own pull request first. Database: PostgreSQL on Supabase (EU). Migrations live in `supabase/migrations/`.
+The single source for tables, fields and access rules. Every task that touches data builds on this file; a change to it goes in its own pull request first. Database: PostgreSQL on Supabase (EU). Migrations live in `supabase/migrations/` of the [inutri-web](https://github.com/Alcagoita/inutri-web) repository.
 
 Conventions: `id uuid` primary keys, `created_at timestamptz default now()`, dates as `date`, times in UTC (shown in Europe/Lisbon). Health data never leaves these tables except to the professional's website and the patient's own app.
 
@@ -74,4 +74,4 @@ The questions are in [decisoes.md](decisoes.md) ("Perguntas do feedback semanal"
 - **Patient can write only:** `measurements` (as `pending`, `recorded_by = patient`), `feedback` (her own, before the week closes), `product_scans`, `consents`, `data_requests`, `documents.seen_at`.
 - **Foods and products:** readable by every signed-in user; written only by professionals (patients create `pending` products only through `product_scans`).
 - **Storage:** bucket `documents` readable by the owning patient and her professional; bucket `clinical` by the professional only.
-- Tests in `supabase/tests/` prove each rule, above all: a patient cannot read another patient's data, and the app can never read the clinical record.
+- Tests in `supabase/tests/` (in inutri-web) prove each rule, above all: a patient cannot read another patient's data, and the app can never read the clinical record.

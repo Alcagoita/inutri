@@ -20,6 +20,9 @@ Nada disto bloqueia a fase 1, mas cada item bloqueia uma tarefa mais à frente.
 
 ## Fases
 
+Onde se constrói: as tarefas da **app** no repositório `inutri`; as do **website** e da **base de dados** (INU-23, INU-24, INU-33, e todas as "Website: …") no `inutri-web`. A INU-5 tem uma parte em cada um.
+
+
 Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu branch e no seu pull request.
 
 | Fase | Tarefas | O que fica a funcionar |
