@@ -1,0 +1,25 @@
+{
+  "extraKnownMarketplaces": {
+    "pigment": {
+      "source": {
+        "source": "github",
+        "repo": "Alcagoita/pigment"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "pigment@pigment": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "grep -qs '\"pigment@' \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json\" || echo '{\"systemMessage\":\"This project counts AI cost per task with Pigment. Install it with /plugin install pigment@pigment, then open the project again.\"}'"
+          }
+        ]
+      }
+    ]
+  }
+}

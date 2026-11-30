@@ -10,3 +10,6 @@
 !debug.keystore
 google-services.json.local
 service-account*.json
+
+# Claude Code: personal settings stay on each computer
+.claude/settings.local.json
