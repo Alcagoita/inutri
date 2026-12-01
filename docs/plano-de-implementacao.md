@@ -11,7 +11,7 @@ Nada disto bloqueia a fase 1, mas cada item bloqueia uma tarefa mais à frente.
 | O quê | Quem | Bloqueia |
 |---|---|---|
 | Guardar o mockup no repositório (`docs/mockup/`) ou partilhá-lo com o Olegário | Inês | Todos os ecrãs (fase 3 em diante) nas sessões do Olegário |
-| Confirmar se a Supabase Auth suporta passkeys e código por email como segundo passo | qualquer dono (ou a sessão da INU-6) | INU-6 |
+| ~~Escolher o segundo passo do login da nutricionista~~ **Feito a 01/12/2026:** app autenticadora (TOTP), ver [decisoes.md](decisoes.md) | Inês | — |
 | Confirmar a licença da tabela do INSA | qualquer dono | Importação na INU-9 (o resto da INU-9 avança) |
 | Confirmar a licença da Open Food Facts (ODbL) | qualquer dono | INU-21 |
 | Contas: Supabase, Brevo, Sentry, Cloudflare (planos gratuitos) | Olegário | INU-23, INU-24, INU-28, INU-5 |

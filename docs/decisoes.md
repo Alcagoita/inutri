@@ -4,6 +4,13 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 1 de dezembro de 2026 — segundo passo do login do website (INU-37)
+
+- **Decisão:** o segundo passo do login da nutricionista no website é uma **app autenticadora (TOTP)**, obrigatória: por exemplo Google Authenticator, Microsoft Authenticator, 1Password ou a app Palavras-passe do iPhone. No primeiro acesso, a nutricionista **regista dois autenticadores** (por exemplo, o telemóvel e o 1Password ou o iPad), para não ficar sem acesso se perder um; se perder todos, um dono repõe o fator no painel da Supabase. As **passkeys** ficam para mais tarde, quando deixarem de ser experimentais na Supabase. O **código por email** como segundo passo cai. Sem SMS. O resto mantém-se: a sessão dura **7 dias** no mesmo computador e "Sair" termina-a logo. Substitui "passkey e, em alternativa, código por email" da decisão "Login da nutricionista (website)".
+- **Quem:** Inês Nascimento.
+- **Verificado a 01/12/2026:** a Supabase Auth não suporta código por email como segundo passo (o MFA oficial é app autenticadora e telemóvel); as passkeys estão em fase experimental; o TOTP está em disponibilidade geral e no plano gratuito; o SMS é um extra pago e precisa de um fornecedor de SMS; não há códigos de recuperação, mas cada conta pode ter até 10 fatores.
+- **Porquê:** o TOTP é estável, suportado oficialmente pela Supabase e gratuito. Mantém o segundo passo obrigatório num website com dados de saúde, sem depender de funcionalidades experimentais nem de segurança construída à medida.
+
 ## 30 de novembro de 2026 — dois repositórios
 
 - **Decisão:** o projeto passa a ter **dois repositórios**. O `inutri` fica com a app da paciente (Kotlin Multiplatform) e com a **única cópia** dos documentos do produto (CLAUDE.md, decisões, modelo de dados, plano, mockups). O novo **`inutri-web`** (público) fica com o website (React) e a base de dados (`supabase/`). Os dois usam o mesmo Jira (INU), as mesmas regras de merge e o mesmo projeto Supabase de teste. Uma mudança ao modelo de dados é primeiro um pull request no `inutri` (docs/modelo-de-dados.md) e depois a migração no `inutri-web`.
@@ -68,7 +75,7 @@ Brainstorming de arquitetura com o Olegário Nascimento. Desbloqueia a [INU-5](h
 - **Decisão:** email e palavra-passe, e depois um segundo passo: **passkey** (impressão digital, Touch ID ou Windows Hello) e, em alternativa, um **código por email**. A sessão dura **7 dias** no mesmo computador; "Sair" termina-a logo.
 - **Quem:** Olegário Nascimento.
 - **Porquê:** o website tem as fichas clínicas de todas as pacientes, por isso o segundo passo fica; a passkey é mais segura e mais rápida do que um código. Pedir login a cada 30 minutos (como dizia a INU-6) era impraticável.
-- **Para confirmar antes de construir:** que a Supabase Auth suporta passkeys e código por email como segundo passo. Se não suportar, usar o que suportar mais perto disto e voltar a decidir.
+- **Atualizado a 01/12/2026 (INU-37):** a Supabase Auth não suporta este segundo passo; passou a ser uma app autenticadora (TOTP). Ver a entrada de 1 de dezembro de 2026, no topo.
 
 ### Login da paciente (app)
 - **Decisão:** login normal com email e palavra-passe. Não há registo na app: só a nutricionista cria contas. Quando cria a conta, a paciente recebe um email a dizer que tem uma conta à espera de palavra-passe, e define-a numa **página web simples**, que só serve para definir e recuperar a palavra-passe. Depois entra na app. A app fica com a sessão aberta e **pede Face ID, impressão digital ou o código do telemóvel** ao abrir.
