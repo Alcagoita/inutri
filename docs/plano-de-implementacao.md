@@ -12,7 +12,7 @@ Nada disto bloqueia a fase 1, mas cada item bloqueia uma tarefa mais à frente.
 |---|---|---|
 | Guardar o mockup no repositório (`docs/mockup/`) ou partilhá-lo com o Olegário | Inês | Todos os ecrãs (fase 3 em diante) nas sessões do Olegário |
 | ~~Escolher o segundo passo do login da nutricionista~~ **Feito a 01/12/2026:** app autenticadora (TOTP), ver [decisoes.md](decisoes.md) | Inês | — |
-| Confirmar a licença da tabela do INSA | qualquer dono | Importação na INU-9 (o resto da INU-9 avança) |
+| ~~Confirmar a licença da tabela do INSA~~ **Feito a 01/12/2026:** importar já a TCA v7.0 (2025), com a fonte visível onde os dados do INSA aparecem; pedir confirmação escrita ao INSA mais tarde, quando o website for usado por outros profissionais ou o produto for comercializado. Ver [decisoes.md](decisoes.md) | Inês | — |
 | Confirmar a licença da Open Food Facts (ODbL) | qualquer dono | INU-21 |
 | Contas: Supabase, Brevo, Sentry, Cloudflare (planos gratuitos) | Olegário | INU-23, INU-24, INU-28, INU-5 |
 | Textos legais, prazo de conservação, avaliação de impacto (jurista) | donos | Dados reais (fase final) |
