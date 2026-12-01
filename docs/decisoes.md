@@ -4,6 +4,13 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 1 de dezembro de 2026 — Auchan e mais valores na base de alimentos (INU-41)
+
+- **Decisão:** os supermercados que a nutricionista marca em cada alimento passam a ser Continente, Pingo Doce, Lidl, Aldi, Mercadona, **Auchan** e Intermarché. Além de energia, proteína, hidratos, gordura e fibra, cada alimento tem, por 100 g, **açúcares** (dos hidratos), **gordura saturada** (da gordura) e **cálcio** (mg). Estes três valores podem ficar **sem valor** quando não se sabem: a tabela do INSA não tem cálcio para todos os alimentos, e "não se sabe" não é o mesmo que 0.
+- **Quem:** Inês Nascimento.
+- **Porquê:** são valores que a nutricionista acompanha e que vêm nos rótulos e na tabela do INSA; o Auchan é um supermercado onde as pacientes compram.
+- **Fora desta decisão:** os totais do plano continuam com energia, proteína, hidratos, gordura e fibra.
+
 ## 1 de dezembro de 2026 — segundo passo do login do website (INU-37)
 
 - **Decisão:** o segundo passo do login da nutricionista no website é uma **app autenticadora (TOTP)**, obrigatória: por exemplo Google Authenticator, Microsoft Authenticator, 1Password ou a app Palavras-passe do iPhone. No primeiro acesso, a nutricionista **regista dois autenticadores** (por exemplo, o telemóvel e o 1Password ou o iPad), para não ficar sem acesso se perder um; se perder todos, um dono repõe o fator no painel da Supabase. As **passkeys** ficam para mais tarde, quando deixarem de ser experimentais na Supabase. O **código por email** como segundo passo cai. Sem SMS. O resto mantém-se: a sessão dura **7 dias** no mesmo computador e "Sair" termina-a logo. Substitui "passkey e, em alternativa, código por email" da decisão "Login da nutricionista (website)".
