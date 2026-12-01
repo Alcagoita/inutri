@@ -44,7 +44,14 @@ inutri
 <a href="Site-Pacientes.dc.html" style="text-align: center; padding: 13px 16px; border-radius: 10px; background: #1F5135; color: #FBF6EE; font-weight: 600; text-decoration: none">Entrar</a>
 <div style="display: flex; gap: 12px; align-items: flex-start; background: #FFFFFF; border: 1px solid #E8E1D4; border-radius: 12px; padding: 14px 16px">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5135" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"></path><path d="m9 12 2 2 4-4"></path></svg>
-<p style="margin: 0; font-size: 14px; line-height: 1.5">A seguir pedimos o segundo passo: a sua <strong>passkey</strong> (impressão digital, Touch ID ou Windows Hello) ou, em alternativa, um <strong>código enviado por email</strong>. É obrigatório, porque aqui há dados de saúde. A sessão fica aberta 7 dias neste computador.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">A seguir pedimos o segundo passo: o <strong>código de 6 dígitos da sua app autenticadora</strong> (por exemplo, Google Authenticator, Microsoft Authenticator ou 1Password). É obrigatório, porque aqui há dados de saúde. A sessão fica aberta 7 dias neste computador.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; border: 1px solid #E8E1D4; border-radius: 12px; padding: 16px">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #1F5135; text-transform: uppercase; letter-spacing: 0.04em">Segundo passo</p>
+<label for="otp" style="font-size: 14px; font-weight: 500">Código da app autenticadora</label>
+<input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="482 913" style="padding: 12px 14px; border: 1px solid #D9D2C5; border-radius: 10px; font: inherit; font-size: 20px; letter-spacing: 0.3em; text-align: center; background: #FFFFFF">
+<a href="Site-Pacientes.dc.html" style="text-align: center; padding: 11px 16px; border-radius: 10px; background: #1F5135; color: #FBF6EE; font-weight: 600; text-decoration: none">Confirmar</a>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5E574F"><strong style="color: #2E2A26">Primeiro acesso:</strong> mostramos um código QR para registar <strong style="color: #2E2A26">duas apps autenticadoras</strong> (por exemplo, no telemóvel e no 1Password ou num iPad). Assim, se perder uma, continua a conseguir entrar.</p>
 </div>
 </form>
 </div>
