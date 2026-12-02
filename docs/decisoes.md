@@ -4,6 +4,14 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 1 de dezembro de 2026 — a paciente define e recupera a palavra-passe na app (INU-40)
+
+- **Decisão:** a paciente **define e recupera a palavra-passe dentro da app**, não numa página web. Os pacientes só usam a app; o website é só para a nutricionista. Quando a nutricionista cria a conta, a paciente recebe um **email com um código e um link que abre a app** no ecrã de definir a palavra-passe; se o link não abrir a app, escreve o código à mão. A recuperação é igual: a app pede o email e chega um código por email. **Não há página web para pacientes.** Os emails continuam a não levar dados de saúde. Substitui "página web simples" da decisão "Login da paciente (app)".
+- **Quem:** Olegário Nascimento.
+- **Porquê:** a paciente só usa a app, por isso fazer o resto num website era um passo a mais e uma página a manter.
+- **Cai com isto:** a página web de palavra-passe e o email de "código de entrada da nutricionista" da INU-24 (o segundo passo por email já tinha caído na INU-37).
+- **Em aberto (a confirmar antes de construir a INU-24 e a INU-15):** (1) que a Supabase Auth permite o código no email de convite e de recuperação e o aceita na app; (2) como o link do email abre a app: a maior parte dos clientes de email só aceita links `https`, e abrir a app a partir de um link `https` (links universais) precisa de um endereço que controlemos, por isso, sem domínio, o código escrito à mão é o caminho que funciona sempre; (3) **quem envia os emails**: a Brevo continua a ser o remetente (decisão "Envio de emails"), mas só com um **remetente temporário**, verificado na Brevo, sem domínio nosso; sem domínio, o Gmail e o Outlook podem mandar os emails para o spam, e os testadores são avisados disso. Já foi enviado um convite de teste com sucesso (01/12/2026). O remetente final, com domínio nosso, escolhe-se quando o nome da app estiver decidido: tarefa INU-43.
+
 ## 1 de dezembro de 2026 — segundo passo do login do website (INU-37)
 
 - **Decisão:** o segundo passo do login da nutricionista no website é uma **app autenticadora (TOTP)**, obrigatória: por exemplo Google Authenticator, Microsoft Authenticator, 1Password ou a app Palavras-passe do iPhone. No primeiro acesso, a nutricionista **regista dois autenticadores** (por exemplo, o telemóvel e o 1Password ou o iPad), para não ficar sem acesso se perder um; se perder todos, um dono repõe o fator no painel da Supabase. As **passkeys** ficam para mais tarde, quando deixarem de ser experimentais na Supabase. O **código por email** como segundo passo cai. Sem SMS. O resto mantém-se: a sessão dura **7 dias** no mesmo computador e "Sair" termina-a logo. Substitui "passkey e, em alternativa, código por email" da decisão "Login da nutricionista (website)".
@@ -78,6 +86,7 @@ Brainstorming de arquitetura com o Olegário Nascimento. Desbloqueia a [INU-5](h
 - **Atualizado a 01/12/2026 (INU-37):** a Supabase Auth não suporta este segundo passo; passou a ser uma app autenticadora (TOTP). Ver a entrada de 1 de dezembro de 2026, no topo.
 
 ### Login da paciente (app)
+- **Substituída em parte a 01/12/2026 (INU-40):** a palavra-passe define-se e recupera-se na app, sem página web; ver a decisão do topo.
 - **Decisão:** login normal com email e palavra-passe. Não há registo na app: só a nutricionista cria contas. Quando cria a conta, a paciente recebe um email a dizer que tem uma conta à espera de palavra-passe, e define-a numa **página web simples**, que só serve para definir e recuperar a palavra-passe. Depois entra na app. A app fica com a sessão aberta e **pede Face ID, impressão digital ou o código do telemóvel** ao abrir.
 - **Quem:** Olegário Nascimento.
 - **Porquê:** a paciente só entra, sem passos extra; o bloqueio ao abrir protege os dados de saúde se o telemóvel estiver desbloqueado noutras mãos.
