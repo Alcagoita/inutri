@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,24 +24,33 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +59,7 @@ import com.inutri.resources.nunito_bold
 import com.inutri.resources.nunito_extrabold
 import com.inutri.resources.nunito_regular
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.Font
 
 @Composable
@@ -58,6 +69,8 @@ private fun nunito() = FontFamily(
     Font(Res.font.nunito_extrabold, FontWeight.ExtraBold),
 )
 
+private val LocalBody = staticCompositionLocalOf { TextStyle(color = Brand.Seed, fontSize = 16.sp) }
+
 fun statusText(status: ServerStatus): String = when (status) {
     ServerStatus.NotConfigured -> "Servidor por configurar"
     ServerStatus.Checking -> "A verificar o servidor…"
@@ -65,10 +78,17 @@ fun statusText(status: ServerStatus): String = when (status) {
     ServerStatus.Unreachable -> "Sem ligação ao servidor"
 }
 
-/** The patient app. For now only the entry screen; login comes in INU-15. */
+/** The patient app: sign-in (INU-15). The home screen comes in INU-16. */
 @Composable
-fun App() {
+fun App(platform: PlatformServices) {
+    val controller = remember {
+        AuthController(buildServerConfig?.let { SupabasePatientAuth(supabaseClient(it)) }, platform.lock, platform.flags)
+    }
+    val state by controller.state.collectAsState()
+    val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(ServerStatus.Checking) }
+
+    LaunchedEffect(Unit) { controller.start() }
     LaunchedEffect(Unit) {
         val http = HttpClient()
         try {
@@ -77,120 +97,256 @@ fun App() {
             http.close()
         }
     }
-    LoginScreen(status)
+
+    fun act(action: suspend AuthController.() -> Unit) {
+        if (!state.busy) scope.launch { controller.action() }
+    }
+
+    CompositionLocalProvider(LocalBody provides TextStyle(fontFamily = nunito(), color = Brand.Seed, fontSize = 16.sp)) {
+        when (val screen = state.screen) {
+            Screen.Starting -> Page { Spacer(Modifier.weight(1f)); Header(null, null); Spacer(Modifier.weight(1f)) }
+            Screen.Login -> LoginScreen(state, status, act = ::act)
+            Screen.InviteCode -> InviteCodeScreen(state, act = ::act)
+            Screen.RecoveryEmail -> RecoveryEmailScreen(state, act = ::act)
+            Screen.RecoveryCode -> RecoveryCodeScreen(state, act = ::act)
+            is Screen.NewPassword -> NewPasswordScreen(state, screen.firstAccess, act = ::act)
+            Screen.Locked -> LockedScreen(state, act = ::act)
+            Screen.Home -> HomeScreen(act = ::act)
+        }
+    }
+}
+
+private typealias Act = (suspend AuthController.() -> Unit) -> Unit
+
+@Composable
+private fun LoginScreen(state: AuthUiState, status: ServerStatus, act: Act) {
+    var email by rememberSaveable { mutableStateOf(state.email) }
+    var password by rememberSaveable { mutableStateOf("") }
+    Page {
+        Header("Olá! Que bom ver-te.", "Entra para veres o teu plano e a tua evolução.")
+        Form {
+            Field("Email", email, { email = it }, KeyboardType.Email)
+            Field("Palavra-passe", password, { password = it }, KeyboardType.Password, secret = true)
+            NoticeBox(state.notice)
+            MainButton("Entrar", state.busy) { act { signIn(email, password) } }
+            LinkButton("Esqueci-me da palavra-passe") { act { openRecovery(email) } }
+        }
+        Spacer(Modifier.weight(1f))
+        Column(
+            Modifier.fillMaxWidth().background(Brand.LightGreen, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText("Ainda não tens conta?", style = LocalBody.current.copy(fontWeight = FontWeight.Bold, color = Brand.Rind, fontSize = 14.sp))
+            BasicText(
+                "A tua conta é criada pela tua nutricionista. Recebes um email com um código: escreve-o em \"Primeiro acesso\" " +
+                    "e escolhe a tua palavra-passe. Depois, a app pede Face ID, impressão digital ou o código do telemóvel ao abrir.",
+                style = LocalBody.current.copy(fontSize = 14.sp, lineHeight = 20.sp),
+            )
+            BasicText(
+                "Primeiro acesso",
+                modifier = Modifier.clickable(role = Role.Button) { act { openFirstAccess(email) } }.padding(vertical = 6.dp),
+                style = LocalBody.current.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 15.sp),
+            )
+        }
+        ServerStatusRow(status)
+    }
 }
 
 @Composable
-fun LoginScreen(status: ServerStatus) {
-    val family = nunito()
-    val body = TextStyle(fontFamily = family, color = Brand.Seed, fontSize = 16.sp)
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var notice by remember { mutableStateOf(false) }
-
-    Box(
-        Modifier.fillMaxSize().background(Brand.Cream).safeDrawingPadding(),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        Column(
-            Modifier.widthIn(max = 480.dp).fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
-        ) {
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Logo()
-                BasicText(AppConfig.APP_NAME, style = body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 18.sp))
-                BasicText(
-                    "Olá! Que bom ver-te.",
-                    modifier = Modifier.semantics { heading() },
-                    style = body.copy(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Brand.Rind, textAlign = TextAlign.Center),
-                )
-                BasicText(
-                    "Entra para veres o teu plano e a tua evolução.",
-                    style = body.copy(textAlign = TextAlign.Center),
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Field("Email", email, { email = it }, family, KeyboardType.Email, secret = false)
-                Field("Palavra-passe", password, { password = it }, family, KeyboardType.Password, secret = true)
-                Box(
-                    Modifier.fillMaxWidth().padding(top = 6.dp)
-                        .background(Brand.Rind, RoundedCornerShape(99.dp))
-                        .clickable(role = Role.Button) { notice = true }
-                        .padding(15.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    BasicText("Entrar", style = body.copy(color = Brand.Cream, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp))
-                }
-                if (notice) {
-                    BasicText(
-                        "O login ainda não está ativo nesta versão de teste.",
-                        modifier = Modifier.fillMaxWidth().background(Brand.LightGreen, RoundedCornerShape(14.dp)).padding(12.dp),
-                        style = body.copy(fontSize = 14.sp),
-                    )
-                }
-                BasicText(
-                    "Esqueci-me da palavra-passe",
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(10.dp),
-                    style = body.copy(fontWeight = FontWeight.Bold, color = Brand.Rind, fontSize = 15.sp),
-                )
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            Column(
-                Modifier.fillMaxWidth().background(Brand.LightGreen, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                BasicText("Ainda não tens conta?", style = body.copy(fontWeight = FontWeight.Bold, color = Brand.Rind, fontSize = 14.sp))
-                BasicText(
-                    "A tua conta é criada pela tua nutricionista. Recebes um convite por email e defines lá a tua palavra-passe. " +
-                        "Depois de entrares, a app pede Face ID, impressão digital ou o código do telemóvel ao abrir.",
-                    style = body.copy(fontSize = 14.sp, lineHeight = 20.sp),
-                )
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val dot = when (status) {
-                    ServerStatus.Connected -> Brand.Lime
-                    ServerStatus.Unreachable -> Brand.Salmon
-                    else -> Brand.Honey
-                }
-                Box(Modifier.size(8.dp).background(dot, CircleShape))
-                BasicText(statusText(status), style = body.copy(fontSize = 13.sp))
-            }
+private fun InviteCodeScreen(state: AuthUiState, act: Act) {
+    var email by rememberSaveable { mutableStateOf(state.email) }
+    var code by rememberSaveable { mutableStateOf("") }
+    Page {
+        Header("Primeiro acesso", "Escreve o teu email e o código de $CODE_LENGTH algarismos que recebeste no email do convite.")
+        Form {
+            Field("Email", email, { email = it }, KeyboardType.Email)
+            Field("Código", code, { code = it.take(CODE_LENGTH + 2) }, KeyboardType.NumberPassword)
+            NoticeBox(state.notice)
+            MainButton("Continuar", state.busy) { act { verifyInvite(email, code) } }
+            LinkButton("Voltar") { act { backToLogin() } }
         }
     }
 }
 
 @Composable
-private fun Field(
-    label: String,
-    value: String,
-    onChange: (String) -> Unit,
-    family: FontFamily,
-    keyboard: KeyboardType,
-    secret: Boolean,
-) {
+private fun RecoveryEmailScreen(state: AuthUiState, act: Act) {
+    var email by rememberSaveable { mutableStateOf(state.email) }
+    Page {
+        Header("Recuperar a palavra-passe", "Escreve o teu email. Enviamos-te um código para escolheres uma palavra-passe nova.")
+        Form {
+            Field("Email", email, { email = it }, KeyboardType.Email)
+            NoticeBox(state.notice)
+            MainButton("Enviar código", state.busy) { act { sendRecoveryCode(email) } }
+            LinkButton("Voltar") { act { backToLogin() } }
+        }
+    }
+}
+
+@Composable
+private fun RecoveryCodeScreen(state: AuthUiState, act: Act) {
+    var code by rememberSaveable { mutableStateOf("") }
+    Page {
+        Header("Escreve o código", "Enviámos um código de $CODE_LENGTH algarismos para ${state.email}.")
+        Form {
+            Field("Código", code, { code = it.take(CODE_LENGTH + 2) }, KeyboardType.NumberPassword)
+            NoticeBox(state.notice)
+            MainButton("Continuar", state.busy) { act { verifyRecovery(code) } }
+            LinkButton("Enviar outro código") { act { sendRecoveryCode(state.email) } }
+            LinkButton("Voltar") { act { backToLogin() } }
+        }
+    }
+}
+
+@Composable
+private fun NewPasswordScreen(state: AuthUiState, firstAccess: Boolean, act: Act) {
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmation by rememberSaveable { mutableStateOf("") }
+    Page {
+        Header(
+            if (firstAccess) "Escolhe a tua palavra-passe" else "Escolhe uma palavra-passe nova",
+            "Com pelo menos $MIN_PASSWORD_LENGTH caracteres. É com ela e com o teu email que entras na app.",
+        )
+        Form {
+            Field("Palavra-passe", password, { password = it }, KeyboardType.Password, secret = true)
+            Field("Repete a palavra-passe", confirmation, { confirmation = it }, KeyboardType.Password, secret = true)
+            NoticeBox(state.notice)
+            MainButton("Guardar e entrar", state.busy) { act { setPassword(password, confirmation) } }
+            LinkButton("Cancelar") { act { cancelNewPassword() } }
+        }
+    }
+}
+
+@Composable
+private fun LockedScreen(state: AuthUiState, act: Act) {
+    Page {
+        Spacer(Modifier.weight(1f))
+        Header("Olá de novo!", Texts.UNLOCK_REASON)
+        Form {
+            NoticeBox(state.notice)
+            MainButton("Desbloquear", state.busy) { act { unlock() } }
+            LinkButton("Sair") { act { signOut() } }
+        }
+        Spacer(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun HomeScreen(act: Act) {
+    Page {
+        Spacer(Modifier.weight(1f))
+        Header("Já entraste!", "O teu plano e a tua evolução vão aparecer aqui.")
+        Form { LinkButton("Sair") { act { signOut() } } }
+        Spacer(Modifier.weight(1f))
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Building blocks
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun Page(content: @Composable ColumnScope.() -> Unit) {
+    Box(Modifier.fillMaxSize().background(Brand.Cream).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        Column(
+            Modifier.widthIn(max = 480.dp).fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun Header(title: String?, subtitle: String?) {
+    val body = LocalBody.current
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Logo()
+        BasicText(AppConfig.APP_NAME, style = body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 18.sp))
+        if (title != null) {
+            BasicText(
+                title,
+                modifier = Modifier.semantics { heading() },
+                style = body.copy(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Brand.Rind, textAlign = TextAlign.Center),
+            )
+        }
+        if (subtitle != null) BasicText(subtitle, style = body.copy(textAlign = TextAlign.Center))
+    }
+}
+
+@Composable
+private fun Form(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+}
+
+@Composable
+private fun Field(label: String, value: String, onChange: (String) -> Unit, keyboard: KeyboardType, secret: Boolean = false) {
+    val body = LocalBody.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        BasicText(label, style = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Brand.Seed))
+        BasicText(label, style = body.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp))
         BasicTextField(
             value = value,
             onValueChange = onChange,
             singleLine = true,
-            textStyle = TextStyle(fontFamily = family, fontSize = 16.sp, color = Brand.Seed),
+            textStyle = body,
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-            visualTransformation = if (secret) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+            visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
             modifier = Modifier.fillMaxWidth()
-                .background(androidx.compose.ui.graphics.Color.White, RoundedCornerShape(14.dp))
+                .background(Color.White, RoundedCornerShape(14.dp))
                 .border(1.dp, Brand.Line, RoundedCornerShape(14.dp))
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         )
+    }
+}
+
+@Composable
+private fun MainButton(text: String, busy: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().padding(top = 6.dp)
+            .background(if (busy) Brand.Rind.copy(alpha = 0.6f) else Brand.Rind, RoundedCornerShape(99.dp))
+            .clickable(enabled = !busy, role = Role.Button, onClick = onClick)
+            .padding(15.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            if (busy) "Um momento…" else text,
+            style = LocalBody.current.copy(color = Brand.Cream, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp),
+        )
+    }
+}
+
+@Composable
+private fun ColumnScope.LinkButton(text: String, onClick: () -> Unit) {
+    BasicText(
+        text,
+        modifier = Modifier.align(Alignment.CenterHorizontally).clickable(role = Role.Button, onClick = onClick).padding(10.dp),
+        style = LocalBody.current.copy(fontWeight = FontWeight.Bold, color = Brand.Rind, fontSize = 15.sp),
+    )
+}
+
+/** Information on light green; a problem on light salmon. Never red (brand tone). */
+@Composable
+private fun NoticeBox(notice: Notice?) {
+    if (notice == null) return
+    BasicText(
+        notice.text,
+        modifier = Modifier.fillMaxWidth()
+            .background(if (notice.problem) Brand.LightSalmon else Brand.LightGreen, RoundedCornerShape(14.dp))
+            .padding(12.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        style = LocalBody.current.copy(fontSize = 14.sp, lineHeight = 20.sp),
+    )
+}
+
+@Composable
+private fun ServerStatusRow(status: ServerStatus) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val dot = when (status) {
+            ServerStatus.Connected -> Brand.Lime
+            ServerStatus.Unreachable -> Brand.Salmon
+            else -> Brand.Honey
+        }
+        Box(Modifier.size(8.dp).background(dot, CircleShape))
+        BasicText(statusText(status), style = LocalBody.current.copy(fontSize = 13.sp))
     }
 }
 
