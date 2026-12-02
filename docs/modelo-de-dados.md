@@ -9,7 +9,7 @@ Conventions: `id uuid` primary keys, `created_at timestamptz default now()`, dat
 | Table | Fields | Notes |
 |---|---|---|
 | `professionals` | `id` (= `auth.users.id`), `name`, `email` | One row per nutritionist. Today only one; built for several (team management later). |
-| `patients` | `id`, `professional_id` → professionals, `auth_user_id` (nullable until the invite is accepted), `name`, `email` (nullable; unique when set), `on_glp1 bool`, `status` (`no_app` · `invited` · `active` · `deactivated`, default `no_app`), `invited_at`, `activated_at`, `deactivated_at`, `feedback_weekday` (0–6, 0 = Sunday), `fat_mass_display` (`kg` · `percent`), `muscle_mass_display` (`kg` · `percent`), `first_consult_date` (required, defaults to the creation date, editable), `next_consult_date` (nullable) | Each patient has exactly one professional. A patient can exist **without the app and without an email** (INU-48). Deactivated: login blocked, all data kept, can be reactivated. See "Patient app status" below. |
+| `patients` | `id`, `professional_id` → professionals, `auth_user_id` (nullable until the invite is accepted), `name`, `email` (nullable; unique when set), `on_glp1 bool`, `status` (`no_app` · `invited` · `active` · `deactivated`, default `no_app`), `invited_at`, `activated_at`, `deactivated_at`, `feedback_weekday` (no longer used: the feedback day comes from `first_consult_date`, INU-54), `fat_mass_display` (`kg` · `percent`), `muscle_mass_display` (`kg` · `percent`), `first_consult_date` (required, defaults to the creation date, editable), `next_consult_date` (nullable) | Each patient has exactly one professional. A patient can exist **without the app and without an email** (INU-48). Deactivated: login blocked, all data kept, can be reactivated. See "Patient app status" below. |
 
 ## Private clinical record (professional only, never readable by the app)
 
@@ -32,7 +32,7 @@ Conventions: `id uuid` primary keys, `created_at timestamptz default now()`, dat
 
 | Table | Fields | Notes |
 |---|---|---|
-| `plans` | `id`, `patient_id`, `start_date`, `end_date`, `medication_weekday` (nullable, GLP-1 only; 0–6, 0 = Sunday) | One plan has many versions. Plans of one patient never overlap: a new plan starts after the current one ends, or ends it. |
+| `plans` | `id`, `patient_id`, `start_date`, `end_date`, `medication_weekday` (nullable, GLP-1 only) | One plan has many versions. Plans of one patient never overlap: a new plan starts after the current one ends, or ends it. |
 | `plan_versions` | `id`, `plan_id`, `version int`, `status` (`draft` · `published`), `note_to_patient`, `published_at` | Editing creates a draft; publishing replaces what the app shows. Every published version stays as history. |
 | `plan_meals` | `id`, `plan_version_id`, `name`, `position` | |
 | `plan_items` | `id`, `plan_meal_id`, `food_id`, `grams` | |
@@ -52,14 +52,14 @@ Conventions: `id uuid` primary keys, `created_at timestamptz default now()`, dat
 
 | Table | Fields | Notes |
 |---|---|---|
-| `feedback` | `id`, `patient_id`, `week_start`, `week_end`, `on_glp1` (copied from the patient when sent), `answers jsonb`, `submitted_at`, `read_at`, `reply` (nullable), `replied_at` | One per patient per week. The week closes on the patient's `feedback_weekday`. The professional can write **one short reply** per feedback; the patient sees it in the app. Not a chat. |
+| `feedback` | `id`, `patient_id`, `week_start`, `week_end`, `on_glp1` (copied from the patient when sent), `answers jsonb`, `submitted_at`, `read_at`, `reply` (nullable), `replied_at` | One per patient per week. Weeks count from the patient's `first_consult_date` (see "Weeks" below). The professional can write **one short reply** per feedback; the patient sees it in the app. Not a chat. |
 
 The questions are in [decisoes.md](decisoes.md) ("Perguntas do feedback semanal"). **States** come from the database function `feedback_state(question, value)`:
 - Days out of 7: **Correu bem** 5–7, **A construir** 3–4, **Ficou para a próxima** 0–2. Reversed for "comer entre refeições, fora do plano" (0–2 is *Correu bem*).
 - Three-option answers: best option → *Correu bem*, middle → *A construir*, worst → *Ficou para a próxima*.
-- Free text, weight and perimeter have no state. Hunger (`fome`) has no state either: neither end is "worse" (INU-54).
+- Free text, weight and perimeter have no state. Hunger (`fome`) has no state either: it is only informative, never better or worse (INU-54).
 
-**Weeks:** weekdays are 0–6 with 0 = Sunday (as PostgreSQL's day of week). A feedback week closes on the patient's `feedback_weekday` and starts six days before (`week_end = week_start + 6`); on that day it is still open.
+**Weeks** (INU-54): counted from the patient's `first_consult_date` (C). Week *n* (from 0) runs from C + 1 + 7n to C + 7 + 7n (`week_end = week_start + 6`). Its feedback opens on the **feedback day**, `week_end + 1` (8 days after the consult for the first week), and stays open until the next feedback day: the patient can send it while `week_end < today ≤ week_end + 7`. Later consults don't restart the count. Before the first feedback day there is nothing to send.
 
 **Answer keys** (`feedback.answers`, INU-17). Only answered questions are stored; empty texts are left out.
 
@@ -76,8 +76,8 @@ The questions are in [decisoes.md](decisoes.md) ("Perguntas do feedback semanal"
 | `fora_plano_dias` | without GLP-1 | days, 0–7 (fewer is better) |
 | `stress` | without GLP-1 | `nunca` · `as_vezes` · `varias_vezes` |
 | `dificuldade`, `o_que_correu_bem`, `melhorar` | both | free text |
-| `peso` | both | kg, one decimal (stays in the feedback; not copied to `measurements`) |
-| `perimetro` | both | cm, one decimal (stays in the feedback; not copied to `measurements`) |
+| `peso` | both | kg, one decimal. Also saved as a `measurements` row (`weight`, `recorded_by = patient`, `pending`, measured on the day she sends) unless the same value was already recorded that week; it reaches the charts once the professional confirms it. |
+| `perimetro` | both | cm, one decimal. Same as `peso`, as `waist`. |
 | `mensagem` | both | free text to the professional |
 
 ## Documents, consent and requests
@@ -109,7 +109,7 @@ Creating a patient does not invite her (INU-48, 2 December 2026). The invite is 
 - **Professional needs the second step:** every professional rule above and below (her own row in `professionals`, her patients, foods and products writes, storage) holds only when the session's second step is done (`aal2`, authenticator app) and that step is less than 7 days old (the website session length). Without it she reads and writes nothing of the professional side. Patients' rules (the app) do not change. (INU-6, INU-45)
 - **Patient:** reads only her own rows, and **never** `clinical_records`, `clinical_notes` or `clinical_attachments`. She reads plans (published versions only), documents, measurements, doses, her feedback and replies.
 - **Patient activates her account:** a database function, `start_patient_session()`, callable only with a session, finds the patient by the session's verified email. If she is `invited`, it links `auth_user_id`, sets `active` and `activated_at`. A `no_app` patient is **never** claimed or activated this way, even when the email matches: she must be invited first (returns `none`). It returns only the account state (`active`, `deactivated` or `none`), so the app ends the session of a deactivated patient or of someone who is not a patient. The app calls it after every sign-in and after she chooses her password. (INU-15, INU-46)
-- **Patient can write only:** `measurements` (as `pending`, `recorded_by = patient`), `feedback` (her own, before the week closes), `product_scans`, `consents`, `data_requests`, `documents.seen_at`.
+- **Patient can write only:** `measurements` (as `pending`, `recorded_by = patient`), `feedback` (her own, from the feedback day until the next one), `product_scans`, `consents`, `data_requests`, `documents.seen_at`.
 - **Foods and products:** readable by every signed-in user; written only by professionals (patients create `pending` products only through `product_scans`).
 - **Storage:** bucket `documents` readable by the owning patient and her professional; bucket `clinical` by the professional only.
 - Tests in `supabase/tests/` (in inutri-web) prove each rule, above all: a patient cannot read another patient's data, and the app can never read the clinical record.
