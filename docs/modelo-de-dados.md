@@ -23,8 +23,8 @@ Conventions: `id uuid` primary keys, `created_at timestamptz default now()`, dat
 
 | Table | Fields | Notes |
 |---|---|---|
-| `foods` | `id`, `name`, `section` (`fruta` · `legumes` · `cereais` · `laticinios` · `carne_peixe_ovos` · `leguminosas` · `gorduras` · `bebidas` · `outros`), `source` (`insa` · `edited` · `manual`), `insa_code` (nullable), and per 100 g: `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fibre_g` | Editing an INSA food sets `source = edited`. No AI suggestions in the first version. |
-| `food_supermarkets` | `food_id`, `supermarket` (`continente` · `pingo_doce` · `lidl` · `aldi` · `mercadona` · `intermarche`) | Marked by hand by the professional. |
+| `foods` | `id`, `name`, `section` (`fruta` · `legumes` · `cereais` · `laticinios` · `carne_peixe_ovos` · `leguminosas` · `gorduras` · `bebidas` · `outros`), `source` (`insa` · `edited` · `manual`), `insa_code` (nullable), and per 100 g: `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fibre_g`, plus `sugars_g` (part of `carbs_g`), `saturated_fat_g` (part of `fat_g`) and `calcium_mg` (nullable: null = not known, never 0) | Editing an INSA food sets `source = edited`. No AI suggestions in the first version. Sugars, saturated fat and calcium added 1 December 2026 (INU-41). |
+| `food_supermarkets` | `food_id`, `supermarket` (`continente` · `pingo_doce` · `lidl` · `aldi` · `mercadona` · `auchan` · `intermarche`) | Marked by hand by the professional. |
 | `products` | `barcode` (PK), `name`, `food_id` (nullable) → foods, `status` (`linked` · `pending`), `linked_at` | A barcode is a specific product linked to a generic food. `pending` = scanned by a patient, waiting for the professional to link it. Linked once, it works for every patient. |
 | `product_scans` | `id`, `patient_id`, `barcode`, `scanned_at` | Unknown scans show up in reports. |
 

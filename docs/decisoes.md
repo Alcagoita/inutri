@@ -12,6 +12,13 @@ As mais recentes ficam no topo.
 - **Cai com isto:** a página web de palavra-passe e o email de "código de entrada da nutricionista" da INU-24 (o segundo passo por email já tinha caído na INU-37).
 - **Em aberto (a confirmar antes de construir a INU-24 e a INU-15):** (1) que a Supabase Auth permite o código no email de convite e de recuperação e o aceita na app; (2) como o link do email abre a app: a maior parte dos clientes de email só aceita links `https`, e abrir a app a partir de um link `https` (links universais) precisa de um endereço que controlemos, por isso, sem domínio, o código escrito à mão é o caminho que funciona sempre; (3) **quem envia os emails**: a Brevo continua a ser o remetente (decisão "Envio de emails"), mas só com um **remetente temporário**, verificado na Brevo, sem domínio nosso; sem domínio, o Gmail e o Outlook podem mandar os emails para o spam, e os testadores são avisados disso. Já foi enviado um convite de teste com sucesso (01/12/2026). O remetente final, com domínio nosso, escolhe-se quando o nome da app estiver decidido: tarefa INU-43.
 
+## 1 de dezembro de 2026 — Auchan e mais valores na base de alimentos (INU-41)
+
+- **Decisão:** os supermercados que a nutricionista marca em cada alimento passam a ser Continente, Pingo Doce, Lidl, Aldi, Mercadona, **Auchan** e Intermarché. Além de energia, proteína, hidratos, gordura e fibra, cada alimento tem, por 100 g, **açúcares** (dos hidratos), **gordura saturada** (da gordura) e **cálcio** (mg). Estes três valores podem ficar **sem valor** quando não se sabem: a tabela do INSA não tem cálcio para todos os alimentos, e "não se sabe" não é o mesmo que 0.
+- **Quem:** Inês Nascimento.
+- **Porquê:** são valores que a nutricionista acompanha e que vêm nos rótulos e na tabela do INSA; o Auchan é um supermercado onde as pacientes compram.
+- **Fora desta decisão:** os totais do plano continuam com energia, proteína, hidratos, gordura e fibra.
+
 ## 1 de dezembro de 2026 — tabela do INSA (INU-38)
 
 - **Decisão:** importar **já** a Tabela da Composição de Alimentos (TCA) do INSA, **versão 7.0 (2025)**, sem custos e sem autorização prévia, para a nutricionista calcular os planos. Substitui a condição «confirmar a licença da tabela do INSA antes de a importar» (INU-4).
