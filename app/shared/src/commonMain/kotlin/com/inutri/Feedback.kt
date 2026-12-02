@@ -2,7 +2,7 @@ package com.inutri
 
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.serialization.json.JsonArray
@@ -134,19 +134,38 @@ private val closing = listOf(
 fun questionsFor(onGlp1: Boolean): List<Question> =
     commonBehaviours + (if (onGlp1) glp1Behaviours else noGlp1Behaviours) + closing
 
-/** A feedback week: it closes on the patient's feedback day, and starts six days before. */
+/** A feedback week: seven days counted from the first consult (INU-54). */
 data class FeedbackWeek(val start: LocalDate, val end: LocalDate)
 
+/** The first feedback day: 8 days after the first consult. */
+fun firstFeedbackDay(firstConsult: LocalDate): LocalDate = firstConsult.plus(DatePeriod(days = 8))
+
 /**
- * The week [today] belongs to. [feedbackWeekday] is 0–6 with 0 = Sunday (as PostgreSQL's day of week).
- * On the feedback day itself the week is still open.
+ * Weeks count from the first consult C only (later consults don't restart them): week n runs from C+1+7n to C+7+7n,
+ * and its feedback day is the day after it ends (C+8, then every 7 days). A week's feedback stays open from its
+ * feedback day until the next one. Returns the week open on [today], or null before the first feedback day.
  */
-fun weekFor(today: LocalDate, feedbackWeekday: Int): FeedbackWeek {
-    val todayNumber = today.dayOfWeek.isoDayNumber % 7 // Monday 1 … Sunday 0
-    val ahead = (feedbackWeekday.mod(7) - todayNumber + 7) % 7
-    val end = today.plus(DatePeriod(days = ahead))
-    return FeedbackWeek(end.minus(DatePeriod(days = 6)), end)
+fun openFeedbackWeek(today: LocalDate, firstConsult: LocalDate): FeedbackWeek? {
+    val sinceFirstFeedbackDay = firstConsult.daysUntil(today) - 8
+    if (sinceFirstFeedbackDay < 0) return null
+    val start = firstConsult.plus(DatePeriod(days = 1 + 7 * (sinceFirstFeedbackDay / 7)))
+    return FeedbackWeek(start, start.plus(DatePeriod(days = 6)))
 }
+
+private val months = listOf("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+
+/** "10 dez". */
+fun dayLabel(day: LocalDate): String = "${day.day} ${months[day.month.ordinal]}"
+
+/**
+ * Weight and waist from the answers that go into her measurements as pending (INU-54): those she answered,
+ * unless the same value was already recorded that week ([recorded], under the feedback keys).
+ */
+fun newMeasurements(answers: Map<String, Answer>, recorded: Map<String, Double>): Map<String, Double> =
+    listOf(FeedbackKeys.WEIGHT, FeedbackKeys.WAIST).mapNotNull { key ->
+        val value = (answers[key] as? Answer.Number)?.value ?: return@mapNotNull null
+        if (recorded[key] == value) null else key to value
+    }.toMap()
 
 /** Picking "Nenhum destes" clears the others; picking another clears "Nenhum destes". */
 fun toggle(question: Question.Many, current: Set<String>, value: String): Set<String> = when {
@@ -288,7 +307,10 @@ object FeedbackTexts {
     const val CHECK_NUMBER = "Confirma este valor."
     const val FORM_PROBLEMS = "Falta responder a algumas perguntas. Estão assinaladas em baixo."
     const val SENT = "Enviado! O teu feedback chegou à tua nutricionista."
-    const val ALREADY_SENT = "Já enviaste o feedback desta semana. O próximo abre depois do teu dia de feedback."
+    const val ALREADY_SENT = "Já enviaste o feedback desta semana. O próximo abre no teu próximo dia de feedback."
+    const val NO_FIRST_CONSULT = "O teu feedback abre oito dias depois da primeira consulta. A tua nutricionista ainda não registou essa data."
+    const val MEASUREMENTS_NOT_SAVED = "O teu feedback foi enviado. O peso e o perímetro não chegaram às tuas medições, mas a tua nutricionista vê-os no feedback."
+    fun opensOn(day: LocalDate) = "O teu primeiro feedback abre a ${dayLabel(day)}, oito dias depois da primeira consulta."
     const val NO_FEEDBACK_YET = "Quando enviares o teu primeiro feedback, vês aqui os comportamentos que estás a manter."
     const val REPLY_TITLE = "A resposta da tua nutricionista"
     const val NO_PROFILE = "Não encontrámos a tua ficha. Fala com a tua nutricionista."

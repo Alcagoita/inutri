@@ -43,18 +43,48 @@ class FeedbackTest {
     // --- Week --------------------------------------------------------------
 
     @Test
-    fun weekClosesOnHerFeedbackDay() {
-        // 2 December 2026 is a Wednesday. Feedback day Sunday (0): the week runs Monday 30 Nov to Sunday 6 Dec.
-        assertEquals(week("2026-11-30", "2026-12-06"), weekFor(date("2026-12-02"), 0))
-        // Feedback day Friday (5).
-        assertEquals(week("2026-11-28", "2026-12-04"), weekFor(date("2026-12-02"), 5))
+    fun theFirstFeedbackDayIsEightDaysAfterTheFirstConsult() {
+        assertEquals(date("2026-12-10"), firstFeedbackDay(date("2026-12-02")))
     }
 
     @Test
-    fun onHerFeedbackDayTheWeekIsStillOpen() {
-        assertEquals(week("2026-11-26", "2026-12-02"), weekFor(date("2026-12-02"), 3))
-        // The day after, a new week starts.
-        assertEquals(week("2026-12-03", "2026-12-09"), weekFor(date("2026-12-03"), 3))
+    fun beforeTheFirstFeedbackDayNothingIsOpen() {
+        assertNull(openFeedbackWeek(date("2026-12-02"), date("2026-12-02")))
+        assertNull(openFeedbackWeek(date("2026-12-09"), date("2026-12-02")))
+    }
+
+    @Test
+    fun aWeekOpensOnItsFeedbackDayAndStaysOpenUntilTheNext() {
+        // First consult 2 Dec: week 3–9 Dec, open 10–16 Dec; then week 10–16 Dec, open from 17 Dec.
+        assertEquals(week("2026-12-03", "2026-12-09"), openFeedbackWeek(date("2026-12-10"), date("2026-12-02")))
+        assertEquals(week("2026-12-03", "2026-12-09"), openFeedbackWeek(date("2026-12-16"), date("2026-12-02")))
+        assertEquals(week("2026-12-10", "2026-12-16"), openFeedbackWeek(date("2026-12-17"), date("2026-12-02")))
+    }
+
+    @Test
+    fun weeksKeepCountingFromTheFirstConsultAcrossMonthsAndYears() {
+        // 20 weeks later, across the new year.
+        assertEquals(week("2027-04-22", "2027-04-28"), openFeedbackWeek(date("2027-04-30"), date("2026-12-02")))
+    }
+
+    @Test
+    fun onlyNewWeightAndWaistGoToTheMeasurements() {
+        val answers = mapOf("peso" to Answer.Number(81.5), "perimetro" to Answer.Number(92.0), "agua_dias" to Answer.Days(4))
+        assertEquals(mapOf("peso" to 81.5, "perimetro" to 92.0), newMeasurements(answers, emptyMap()))
+        assertEquals(mapOf("perimetro" to 92.0), newMeasurements(answers, mapOf("peso" to 81.5, "perimetro" to 93.0)))
+        assertEquals(emptyMap(), newMeasurements(mapOf("agua_dias" to Answer.Days(4)), emptyMap()))
+    }
+
+    @Test
+    fun measurementRowsArePendingAndHers() {
+        val rows = measurementRows("p1", date("2026-12-10"), mapOf("peso" to 81.5, "perimetro" to 92.0))
+        assertEquals(
+            listOf(
+                """{"patient_id":"p1","measured_on":"2026-12-10","kind":"weight","value":81.5,"unit":"kg","recorded_by":"patient","status":"pending"}""",
+                """{"patient_id":"p1","measured_on":"2026-12-10","kind":"waist","value":92.0,"unit":"cm","recorded_by":"patient","status":"pending"}""",
+            ),
+            rows.map { it.toString() },
+        )
     }
 
     // --- Trends ------------------------------------------------------------

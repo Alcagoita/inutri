@@ -33,15 +33,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
-
-private val months = listOf("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
 
 /** "Semana de 24 nov a 30 nov". */
-fun weekLabel(week: FeedbackWeek): String {
-    fun day(d: LocalDate) = "${d.day} ${months[d.month.ordinal]}"
-    return "Semana de ${day(week.start)} a ${day(week.end)}"
-}
+fun weekLabel(week: FeedbackWeek): String = "Semana de ${dayLabel(week.start)} a ${dayLabel(week.end)}"
 
 /** Weekly feedback and "o que estás a manter" (INU-17). */
 @Composable
@@ -78,6 +72,7 @@ private fun BackLink(onBack: () -> Unit) {
 
 @Composable
 private fun ColumnScope.FormPage(state: FeedbackUiState, controller: FeedbackController, go: (suspend FeedbackController.() -> Unit) -> Unit) {
+    if (state.week == null) return
     if (state.sentThisWeek) {
         MainButton("Ver o que estás a manter", state.busy) { go { open(FeedbackPage.Keeping) } }
         return
@@ -205,7 +200,7 @@ private fun ColumnScope.KeepingPage(state: FeedbackUiState, go: (suspend Feedbac
             BasicText(row.text, style = body.copy(fontSize = 15.sp))
         }
     }
-    if (!state.sentThisWeek) {
+    if (state.week != null && !state.sentThisWeek) {
         MainButton("Feedback da semana", state.busy) { go { open(FeedbackPage.Form) } }
     }
 }

@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 
-/** The signed-in patient's own row: what the feedback needs to know. */
-data class PatientProfile(val id: String, val onGlp1: Boolean, val feedbackWeekday: Int)
+/** The signed-in patient's own row: what the feedback needs to know. [firstConsult] is null until it is recorded. */
+data class PatientProfile(val id: String, val onGlp1: Boolean, val firstConsult: LocalDate?)
 
 enum class FeedbackFailure { Network, AlreadySent, NoProfile }
 
@@ -27,6 +27,9 @@ interface FeedbackRepository {
 
     suspend fun send(patientId: String, week: FeedbackWeek, onGlp1: Boolean, answers: Map<String, Answer>)
 
+    /** Adds weight (kg) and waist (cm), under the feedback keys, as her own pending measurements of [day]. */
+    suspend fun addMeasurements(patientId: String, day: LocalDate, values: Map<String, Double>)
+
     /** feedback_state() for each question key and answer text. */
     suspend fun states(inputs: Map<String, String>): Map<String, FeedbackState?>
 }
@@ -36,6 +39,7 @@ enum class FeedbackPage { Form, Keeping }
 data class FeedbackUiState(
     val loading: Boolean = true,
     val page: FeedbackPage = FeedbackPage.Form,
+    /** The week open for feedback today; null before her first feedback day (the notice says when it opens). */
     val week: FeedbackWeek? = null,
     val questions: List<Question> = emptyList(),
     val answers: Map<String, Answer> = emptyMap(),
@@ -53,7 +57,7 @@ data class FeedbackUiState(
 
 /**
  * Weekly feedback and "o que estás a manter" (INU-17). [repository] is null when this build has no server.
- * [today] is the phone's date: the week closes on her feedback day.
+ * [today] is the phone's date: each week's feedback opens on its feedback day and stays open until the next one.
  */
 class FeedbackController(
     private val repository: FeedbackRepository?,
@@ -63,6 +67,9 @@ class FeedbackController(
     val state: StateFlow<FeedbackUiState> = _state.asStateFlow()
 
     private var profile: PatientProfile? = null
+
+    /** Weight and waist already recorded in the open week, under the feedback keys. */
+    private var recorded: Map<String, Double> = emptyMap()
 
     suspend fun open(page: FeedbackPage) {
         _state.update { it.copy(page = page, notice = null) }
@@ -76,11 +83,17 @@ class FeedbackController(
         guarded {
             val me = repository.profile() ?: throw FeedbackException(FeedbackFailure.NoProfile)
             profile = me
-            val week = weekFor(today(), me.feedbackWeekday)
+            val week = me.firstConsult?.let { openFeedbackWeek(today(), it) }
+            val closed = when {
+                me.firstConsult == null -> FeedbackTexts.NO_FIRST_CONSULT
+                week == null -> FeedbackTexts.opensOn(firstFeedbackDay(me.firstConsult))
+                else -> null
+            }
             val history = repository.sent(me.id)
-            val sentThisWeek = history.any { it.week.start == week.start }
-            val questions = questionsFor(me.onGlp1)
-            val prefill = if (sentThisWeek) emptyMap() else repository.measurements(me.id, week)
+            val sentThisWeek = week != null && history.any { it.week.start == week.start }
+            val questions = if (week == null) emptyList() else questionsFor(me.onGlp1)
+            val prefill = if (week == null || sentThisWeek) emptyMap() else repository.measurements(me.id, week)
+            recorded = prefill
             val latest = history.firstOrNull()
             val states = latest?.let { sent -> repository.states(sent.answers.mapNotNull { (k, a) -> stateInput(a)?.let { k to it } }.toMap()) }
                 .orEmpty()
@@ -96,7 +109,11 @@ class FeedbackController(
                     keeping = latest?.let { keepingRows(it, history.getOrNull(1), states) }.orEmpty(),
                     choices = latest?.let { choiceRows(it, states) }.orEmpty(),
                     reply = history.firstOrNull { !it.reply.isNullOrBlank() }?.reply,
-                    notice = if (sentThisWeek && s.page == FeedbackPage.Form) Notice(FeedbackTexts.ALREADY_SENT, problem = false) else s.notice,
+                    notice = when {
+                        closed != null && s.page == FeedbackPage.Form -> Notice(closed, problem = false)
+                        sentThisWeek && s.page == FeedbackPage.Form -> Notice(FeedbackTexts.ALREADY_SENT, problem = false)
+                        else -> s.notice
+                    },
                 )
             }
         }
@@ -139,12 +156,26 @@ class FeedbackController(
         try {
             guarded {
                 repository.send(me.id, week, me.onGlp1, s.answers)
+                val measurementsSaved = saveMeasurements(repository, me, s.answers)
                 _state.update { it.copy(sentThisWeek = true, page = FeedbackPage.Keeping) }
                 load()
-                _state.update { it.copy(notice = Notice(FeedbackTexts.SENT, problem = false)) }
+                val text = if (measurementsSaved) FeedbackTexts.SENT else FeedbackTexts.MEASUREMENTS_NOT_SAVED
+                _state.update { it.copy(notice = Notice(text, problem = false)) }
             }
         } finally {
             _state.update { it.copy(busy = false) }
+        }
+    }
+
+    /** The feedback is already sent: a failure here only loses the copy in her measurements, so it is told apart. */
+    private suspend fun saveMeasurements(repository: FeedbackRepository, me: PatientProfile, answers: Map<String, Answer>): Boolean {
+        val values = newMeasurements(answers, recorded)
+        if (values.isEmpty()) return true
+        return try {
+            repository.addMeasurements(me.id, today(), values)
+            true
+        } catch (e: FeedbackException) {
+            false
         }
     }
 

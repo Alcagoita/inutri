@@ -10,11 +10,13 @@ import kotlin.test.assertTrue
 
 /** Made-up patient and answers only. */
 private class FakeFeedback : FeedbackRepository {
-    var profile: PatientProfile? = PatientProfile("p1", onGlp1 = false, feedbackWeekday = 0)
+    var profile: PatientProfile? = PatientProfile("p1", onGlp1 = false, firstConsult = LocalDate.parse("2026-11-15"))
     val sent = mutableListOf<SentFeedback>()
     var measurements = mapOf<String, Double>()
     var failSend: FeedbackFailure? = null
     var sends = 0
+    val added = mutableListOf<Pair<LocalDate, Map<String, Double>>>()
+    var failMeasurements = false
 
     override suspend fun profile() = profile
     override suspend fun sent(patientId: String) = sent.sortedByDescending { it.week.start }
@@ -23,6 +25,10 @@ private class FakeFeedback : FeedbackRepository {
         sends++
         failSend?.let { throw FeedbackException(it) }
         sent += SentFeedback(week, onGlp1, answers, null)
+    }
+    override suspend fun addMeasurements(patientId: String, day: LocalDate, values: Map<String, Double>) {
+        if (failMeasurements) throw FeedbackException(FeedbackFailure.Network)
+        added += day to values
     }
     override suspend fun states(inputs: Map<String, String>) = inputs.mapValues { (_, v) ->
         when (v.toIntOrNull()) {
@@ -36,10 +42,11 @@ private class FakeFeedback : FeedbackRepository {
 
 class FeedbackControllerTest {
     private val repository = FakeFeedback()
-    // Wednesday 2 December 2026; feedback day Sunday → week 30 Nov – 6 Dec.
+    // First consult 15 Nov: weeks 16–22 Nov, 23–29 Nov… On 2 December the open feedback is the week 23–29 Nov
+    // (its feedback day was 30 Nov; it stays open until 6 Dec).
     private val controller = FeedbackController(repository) { LocalDate.parse("2026-12-02") }
     private val state get() = controller.state.value
-    private val thisWeek = FeedbackWeek(LocalDate.parse("2026-11-30"), LocalDate.parse("2026-12-06"))
+    private val thisWeek = FeedbackWeek(LocalDate.parse("2026-11-23"), LocalDate.parse("2026-11-29"))
 
     private fun answerBehaviours() {
         controller.choose("fome", "equilibrado")
@@ -91,7 +98,7 @@ class FeedbackControllerTest {
     @Test
     fun sendingShowsWhatSheIsKeeping() = runTest {
         repository.sent += SentFeedback(
-            FeedbackWeek(LocalDate.parse("2026-11-23"), LocalDate.parse("2026-11-29")), false,
+            FeedbackWeek(LocalDate.parse("2026-11-16"), LocalDate.parse("2026-11-22")), false,
             mapOf("agua_dias" to Answer.Days(3)), "Que bom ver a água a subir!",
         )
         controller.open(FeedbackPage.Form)
@@ -137,6 +144,56 @@ class FeedbackControllerTest {
         assertEquals(Texts.NETWORK, state.notice?.text)
         assertEquals(Answer.Days(4), state.answers["agua_dias"])
         assertFalse(state.busy)
+    }
+
+    @Test
+    fun beforeHerFirstFeedbackDayTheFormSaysWhenItOpens() = runTest {
+        repository.profile = PatientProfile("p1", onGlp1 = false, firstConsult = LocalDate.parse("2026-11-30"))
+        controller.open(FeedbackPage.Form)
+        assertNull(state.week)
+        assertTrue(state.questions.isEmpty())
+        assertEquals(FeedbackTexts.opensOn(LocalDate.parse("2026-12-08")), state.notice?.text)
+        assertEquals("O teu primeiro feedback abre a 8 dez, oito dias depois da primeira consulta.", state.notice?.text)
+    }
+
+    @Test
+    fun withoutAFirstConsultDateTheFormStaysClosed() = runTest {
+        repository.profile = PatientProfile("p1", onGlp1 = false, firstConsult = null)
+        controller.open(FeedbackPage.Form)
+        assertNull(state.week)
+        assertEquals(FeedbackTexts.NO_FIRST_CONSULT, state.notice?.text)
+        controller.send()
+        assertEquals(0, repository.sends)
+    }
+
+    @Test
+    fun weightAndWaistSentGoToHerPendingMeasurements() = runTest {
+        controller.open(FeedbackPage.Form)
+        answerBehaviours()
+        controller.writeNumber("peso", "81,5")
+        controller.writeNumber("perimetro", "92")
+        controller.send()
+        assertEquals(listOf(LocalDate.parse("2026-12-02") to mapOf("peso" to 81.5, "perimetro" to 92.0)), repository.added)
+    }
+
+    @Test
+    fun aWeightAlreadyRecordedThatWeekIsNotAddedAgain() = runTest {
+        repository.measurements = mapOf("peso" to 82.4)
+        controller.open(FeedbackPage.Form)
+        answerBehaviours()
+        controller.send()
+        assertTrue(repository.added.isEmpty())
+    }
+
+    @Test
+    fun ifTheMeasurementsFailTheFeedbackIsStillSent() = runTest {
+        repository.failMeasurements = true
+        controller.open(FeedbackPage.Form)
+        answerBehaviours()
+        controller.writeNumber("peso", "81,5")
+        controller.send()
+        assertTrue(state.sentThisWeek)
+        assertEquals(FeedbackTexts.MEASUREMENTS_NOT_SAVED, state.notice?.text)
     }
 
     @Test

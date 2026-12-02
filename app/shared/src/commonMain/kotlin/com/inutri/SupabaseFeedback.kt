@@ -15,7 +15,6 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.put
 import kotlin.time.Clock
@@ -24,7 +23,7 @@ import kotlin.time.Clock
 class SupabaseFeedback(private val client: SupabaseClient) : FeedbackRepository {
 
     override suspend fun profile(): PatientProfile? = call {
-        val rows = rowsOf(client.from("patients").select(Columns.list("id", "on_glp1", "feedback_weekday")) { limit(1) }.data)
+        val rows = rowsOf(client.from("patients").select(Columns.list("id", "on_glp1", "first_consult_date")) { limit(1) }.data)
         rows.firstOrNull()?.let(::profileOf)
     }
 
@@ -63,6 +62,12 @@ class SupabaseFeedback(private val client: SupabaseClient) : FeedbackRepository 
         Unit
     }
 
+    override suspend fun addMeasurements(patientId: String, day: LocalDate, values: Map<String, Double>) = call {
+        val rows = measurementRows(patientId, day, values)
+        if (rows.isNotEmpty()) client.from("measurements").insert(rows)
+        Unit
+    }
+
     override suspend fun states(inputs: Map<String, String>): Map<String, FeedbackState?> = call {
         inputs.mapValues { (question, value) ->
             val params = buildJsonObject {
@@ -94,8 +99,8 @@ private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive
 fun profileOf(row: JsonObject): PatientProfile? {
     val id = row.text("id") ?: return null
     val onGlp1 = (row["on_glp1"] as? JsonPrimitive)?.booleanOrNull ?: return null
-    val weekday = (row["feedback_weekday"] as? JsonPrimitive)?.intOrNull ?: 0
-    return PatientProfile(id, onGlp1, weekday)
+    val firstConsult = row.text("first_consult_date")?.let(LocalDate::parse)
+    return PatientProfile(id, onGlp1, firstConsult)
 }
 
 /** A sent feedback row; drafts (no submitted_at) are left out. */
@@ -118,4 +123,21 @@ fun latestMeasurements(rows: List<JsonObject>): Map<String, Double> {
         if (key !in result) result[key] = value
     }
     return result
+}
+
+/** Her pending measurements from the feedback: weight in kg, waist in cm, recorded by her (INU-54). */
+fun measurementRows(patientId: String, day: LocalDate, values: Map<String, Double>): List<JsonObject> {
+    val kinds = mapOf(FeedbackKeys.WEIGHT to ("weight" to "kg"), FeedbackKeys.WAIST to ("waist" to "cm"))
+    return values.mapNotNull { (key, value) ->
+        val (kind, unit) = kinds[key] ?: return@mapNotNull null
+        buildJsonObject {
+            put("patient_id", patientId)
+            put("measured_on", day.toString())
+            put("kind", kind)
+            put("value", value)
+            put("unit", unit)
+            put("recorded_by", "patient")
+            put("status", "pending")
+        }
+    }
 }
