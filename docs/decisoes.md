@@ -4,6 +4,16 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 2 de dezembro de 2026 — dia do feedback, peso no feedback e fome (INU-54)
+
+- **Decisão:**
+  1. **Dia do feedback a partir da primeira consulta.** O feedback não depende de um dia da semana escolhido: conta-se a partir da **primeira consulta** (`first_consult_date`). A primeira semana vai do dia seguinte à consulta até ao 7.º dia, e o feedback abre **8 dias depois da consulta**; a partir daí, de **7 em 7 dias**. Consultas seguintes não recomeçam a contagem. O feedback de cada semana abre no dia de feedback e **fica aberto até ao dia de feedback seguinte**. Exemplo: consulta a 2 de dezembro → semana de 3 a 9 de dezembro, feedback de 10 a 16 de dezembro; semana seguinte de 10 a 16, feedback de 17 a 23. O campo `feedback_weekday` deixa de ser usado.
+  2. **Peso e perímetro do feedback entram nas medições** como medições da paciente, "a confirmar" (`recorded_by = patient`, `pending`), e só entram no gráfico de evolução depois de a nutricionista as confirmar. Ficam também nas respostas do feedback.
+  3. **Fome e apetite são só informativos:** não se avaliam como melhor ou pior, por isso não têm estado.
+- **Quem:** Inês Nascimento.
+- **Porquê:** surgiram ao construir o feedback semanal na app (INU-17). O ritmo do acompanhamento é o da consulta, não um dia da semana fixo; o peso semanal da paciente faz parte da evolução, mas só depois de a nutricionista o ver; e a fome não é um comportamento a melhorar.
+- **Muda:** o lembrete do feedback (INU-26) passa a ser no dia de feedback calculado a partir da primeira consulta, não num dia definido pela nutricionista.
+
 ## 2 de dezembro de 2026 — o website funciona sem a app (INU-48)
 
 - **Decisão:** a app é uma ferramenta a mais, não uma condição. A nutricionista trabalha com cada paciente no website, tenha ela a app ou não.

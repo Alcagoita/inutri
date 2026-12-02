@@ -49,7 +49,7 @@ Decided by Olegário Nascimento on 24 November 2026 (see [docs/decisoes.md](docs
 - **Email:** Brevo (EU) as Supabase's email sender, for invites, password recovery and codes.
 - **Errors:** Sentry EU region in the app and the website; never send health or personal data.
 - **Offline:** the app reads the plan, shopping guide and documents offline, stored encrypted on the phone and wiped on logout; feedback and measurements queue until online.
-- **Reminders:** set on the phone (local notifications), not pushed by a server: the medication-day reminder, and a weekly feedback reminder on the day the professional sets per patient (that day closes the feedback week).
+- **Reminders:** set on the phone (local notifications), not pushed by a server: the medication-day reminder, and a weekly feedback reminder on the feedback day: 8 days after the patient's first consult, then every 7 days; each feedback stays open until the next feedback day (decided 2 December 2026, INU-54).
 - **Plan end:** after its end date a plan disappears from the app ("À espera do teu novo plano"); past plans stay on the website as history.
 - **Barcodes:** a barcode is a product linked to a generic food. The professional links common products on the website; an unknown product scanned by a patient arrives in reports and, once linked, works for every patient.
 
