@@ -44,9 +44,10 @@ Uma mudança que quebre uma promessa precisa primeiro de uma decisão de um dos 
 
 ## Primeira versão
 Decidida pela Inês (INU-2, INU-4 e brainstorming de 24/11/2026, ver [decisoes.md](decisoes.md)). Tarefas de execução: INU-5 a INU-28. O website e a app ligam-se por um servidor comum, que guarda os dados de saúde na Europa.
-- **Website:** login com verificação em dois passos; lista de pacientes e convite para a app; página de cada paciente (resumo e evolução, plano, documentos, ficha clínica privada); base de alimentos (tabela INSA, edição, alimentos à mão, supermercados); plano como dia tipo em folha de cálculo; medições (peso, cintura, anca, massa gorda, massa muscular) e doses de GLP-1 com gráficos; documentos de apoio; reports com os feedbacks, as medições das pacientes e as perguntas.
+- **Website:** login com verificação em dois passos; lista de pacientes, criar paciente e, à parte e só se a nutricionista quiser, convidar para a app; página de cada paciente (resumo e evolução, plano, documentos, ficha clínica privada); base de alimentos (tabela INSA, edição, alimentos à mão, supermercados); plano como dia tipo em folha de cálculo, para imprimir ou guardar em PDF; medições (peso, cintura, anca, massa gorda, massa muscular) e doses de GLP-1 com gráficos; documentos de apoio; reports com os feedbacks, as medições das pacientes e as perguntas.
 - **App da paciente:** login e recuperação da palavra-passe; plano e documentos (só leitura); feedback semanal e o que está a manter; evolução com as doses e registo de medições; lembrete no dia da toma; guia de compras por supermercado; leitor de código de barras.
 - **Nos dois:** consentimento e privacidade antes de entrarem dados reais.
+- **O website funciona sem a app** (INU-48): a nutricionista acompanha cada paciente por inteiro no website, tenha ela a app ou não. Só o que vem da paciente (feedback, medições registadas por ela, lembretes) precisa da app.
 - **Fica para depois:** diário alimentar com fotos e kcal estimadas pela IA; gestor da equipa no website; mensagens entre nutricionista e paciente.
 
 ## Marca e tom

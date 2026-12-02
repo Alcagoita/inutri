@@ -4,6 +4,20 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 2 de dezembro de 2026 — o website funciona sem a app (INU-48)
+
+- **Decisão:** a app é uma ferramenta a mais, não uma condição. A nutricionista trabalha com cada paciente no website, tenha ela a app ou não.
+  1. **Criar a paciente sem a convidar para a app.** Ao criar: nome, grupo (com ou sem GLP-1) e **data da consulta**, que vem com a data de hoje e é editável. O **email é opcional**. O convite é um **botão separado**, "Convidar para a app", usado quando a nutricionista quiser (na consulta, mais tarde ou nunca); para convidar, o email passa a ser obrigatório. Estados na app: **Sem app** (ao criar) · Convidada · Ativa · Desativada.
+  2. **A "próxima consulta" sai do formulário de criar paciente.** Continua opcional: define-se mais tarde, na página da paciente. Na lista aparece "Por marcar" enquanto não estiver definida.
+  3. **Tudo no website funciona sem a app.** A ficha da paciente, o historial clínico, as pesagens e medições, as doses, a folha de cálculo do plano, as indicações e os documentos de apoio ficam sempre acessíveis e editáveis, seja qual for o estado na app. Só depende da app o que vem da paciente: feedback semanal, medições registadas por ela e lembretes.
+  4. **Plano para imprimir ou em PDF.** Na folha do plano, um botão "Imprimir / Guardar PDF" gera uma versão arrumada do plano (refeições, alimentos e quantidades, indicações, dados da paciente, assinatura da nutricionista, paleta melancia), para a paciente sair da consulta com o plano em papel ou em PDF. O PDF é gerado **no próprio browser**, sem passar por serviços externos (dados de saúde só na Europa). Leva a fonte do INSA quando o plano usa alimentos do INSA (INU-38). Os documentos de apoio também se descarregam ou imprimem a partir da página da paciente.
+- **Quem:** Inês Nascimento.
+- **Porquê:** a paciente pode sair da consulta só com o plano impresso ou em PDF, e nem todas vão usar a app. A nutricionista precisa de ter o processo completo de cada paciente no website desde a primeira consulta, mesmo antes do convite ou sem ele.
+- **Muda:** "criar paciente e convidar para a app" (primeira versão, INU-7) passa a ser dois passos separados; "as contas da app são criadas só pela nutricionista" mantém-se, mas a conta só existe quando ela convida.
+- **Fora, por agora:** enviar o PDF por email a partir do website; um PDF com a evolução (gráficos).
+- **Em aberto (decidir antes de dados reais):** o **consentimento das pacientes sem app**. A INU-22 pede o consentimento no primeiro acesso à app, mas uma paciente sem app também tem dados de saúde no website. Por exemplo: consentimento escrito na consulta, e a nutricionista marca no website que o recebeu, com a data. A ver com o jurista.
+- **Tarefas que saem daqui:** modelo de dados (docs/modelo-de-dados.md) e migração (inutri-web); website: criar paciente sem app, data da consulta e botão "Convidar para a app"; website: plano em PDF ou impressão; INU-8, INU-10, INU-11, INU-12 e INU-13 atualizadas para funcionarem sem a app.
+
 ## 1 de dezembro de 2026 — a paciente define e recupera a palavra-passe na app (INU-40)
 
 - **Decisão:** a paciente **define e recupera a palavra-passe dentro da app**, não numa página web. Os pacientes só usam a app; o website é só para a nutricionista. Quando a nutricionista cria a conta, a paciente recebe um **email com um código e um link que abre a app** no ecrã de definir a palavra-passe; se o link não abrir a app, escreve o código à mão. A recuperação é igual: a app pede o email e chega um código por email. **Não há página web para pacientes.** Os emails continuam a não levar dados de saúde. Substitui "página web simples" da decisão "Login da paciente (app)".
