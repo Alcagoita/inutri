@@ -4,6 +4,15 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 2 de dezembro de 2026 — dia do feedback, peso no feedback e fome (INU-54)
+
+- **Decisão:**
+  1. **Dia da semana:** `feedback_weekday` (e `medication_weekday`) vai de 0 a 6, com **0 = domingo**, 1 = segunda … 6 = sábado, como o dia da semana do PostgreSQL. A semana do feedback fecha nesse dia e começa seis dias antes; no próprio dia ainda está aberta.
+  2. **Peso e perímetro no feedback** ficam só nas respostas do feedback (`feedback.answers`); não são guardados também como medições. As medições que a paciente regista são da INU-18.
+  3. **Fome e apetite** não têm estado (nem *Correu bem* nem *Ficou para a próxima*): nenhum dos extremos, baixo ou alto, é "pior".
+- **Quem:** Inês Nascimento.
+- **Porquê:** surgiram ao construir o feedback semanal na app (INU-17). O dia da semana precisava de uma convenção única para a app e o website; guardar o peso duas vezes criava medições repetidas a confirmar; e marcar a fome como "pior" num dos extremos seria um julgamento sem base.
+
 ## 2 de dezembro de 2026 — o website funciona sem a app (INU-48)
 
 - **Decisão:** a app é uma ferramenta a mais, não uma condição. A nutricionista trabalha com cada paciente no website, tenha ela a app ou não.

@@ -9,7 +9,7 @@ Conventions: `id uuid` primary keys, `created_at timestamptz default now()`, dat
 | Table | Fields | Notes |
 |---|---|---|
 | `professionals` | `id` (= `auth.users.id`), `name`, `email` | One row per nutritionist. Today only one; built for several (team management later). |
-| `patients` | `id`, `professional_id` → professionals, `auth_user_id` (nullable until the invite is accepted), `name`, `email` (nullable; unique when set), `on_glp1 bool`, `status` (`no_app` · `invited` · `active` · `deactivated`, default `no_app`), `invited_at`, `activated_at`, `deactivated_at`, `feedback_weekday` (0–6), `fat_mass_display` (`kg` · `percent`), `muscle_mass_display` (`kg` · `percent`), `first_consult_date` (required, defaults to the creation date, editable), `next_consult_date` (nullable) | Each patient has exactly one professional. A patient can exist **without the app and without an email** (INU-48). Deactivated: login blocked, all data kept, can be reactivated. See "Patient app status" below. |
+| `patients` | `id`, `professional_id` → professionals, `auth_user_id` (nullable until the invite is accepted), `name`, `email` (nullable; unique when set), `on_glp1 bool`, `status` (`no_app` · `invited` · `active` · `deactivated`, default `no_app`), `invited_at`, `activated_at`, `deactivated_at`, `feedback_weekday` (0–6, 0 = Sunday), `fat_mass_display` (`kg` · `percent`), `muscle_mass_display` (`kg` · `percent`), `first_consult_date` (required, defaults to the creation date, editable), `next_consult_date` (nullable) | Each patient has exactly one professional. A patient can exist **without the app and without an email** (INU-48). Deactivated: login blocked, all data kept, can be reactivated. See "Patient app status" below. |
 
 ## Private clinical record (professional only, never readable by the app)
 
@@ -32,7 +32,7 @@ Conventions: `id uuid` primary keys, `created_at timestamptz default now()`, dat
 
 | Table | Fields | Notes |
 |---|---|---|
-| `plans` | `id`, `patient_id`, `start_date`, `end_date`, `medication_weekday` (nullable, GLP-1 only) | One plan has many versions. Plans of one patient never overlap: a new plan starts after the current one ends, or ends it. |
+| `plans` | `id`, `patient_id`, `start_date`, `end_date`, `medication_weekday` (nullable, GLP-1 only; 0–6, 0 = Sunday) | One plan has many versions. Plans of one patient never overlap: a new plan starts after the current one ends, or ends it. |
 | `plan_versions` | `id`, `plan_id`, `version int`, `status` (`draft` · `published`), `note_to_patient`, `published_at` | Editing creates a draft; publishing replaces what the app shows. Every published version stays as history. |
 | `plan_meals` | `id`, `plan_version_id`, `name`, `position` | |
 | `plan_items` | `id`, `plan_meal_id`, `food_id`, `grams` | |
@@ -57,7 +57,28 @@ Conventions: `id uuid` primary keys, `created_at timestamptz default now()`, dat
 The questions are in [decisoes.md](decisoes.md) ("Perguntas do feedback semanal"). **States** come from the database function `feedback_state(question, value)`:
 - Days out of 7: **Correu bem** 5–7, **A construir** 3–4, **Ficou para a próxima** 0–2. Reversed for "comer entre refeições, fora do plano" (0–2 is *Correu bem*).
 - Three-option answers: best option → *Correu bem*, middle → *A construir*, worst → *Ficou para a próxima*.
-- Free text, weight and perimeter have no state.
+- Free text, weight and perimeter have no state. Hunger (`fome`) has no state either: neither end is "worse" (INU-54).
+
+**Weeks:** weekdays are 0–6 with 0 = Sunday (as PostgreSQL's day of week). A feedback week closes on the patient's `feedback_weekday` and starts six days before (`week_end = week_start + 6`); on that day it is still open.
+
+**Answer keys** (`feedback.answers`, INU-17). Only answered questions are stored; empty texts are left out.
+
+| Key | Group | Value |
+|---|---|---|
+| `fome` | both | `baixo` · `equilibrado` · `alto` |
+| `energia` | both | `baixa` · `media` · `boa` |
+| `sono` | both | `mal` · `razoavel` · `bem` |
+| `agua_dias` | both | days, 0–7 |
+| `atividade_dias` | both | days, 0–7 |
+| `adesao_dias` | both | days, 0–7 |
+| `proteina_dias` | GLP-1 | days, 0–7 |
+| `sintomas` | GLP-1 | array of `nauseas` · `vomitos` · `enfartamento` · `obstipacao` · `diarreia` · `refluxo`, or `["nenhum"]` |
+| `fora_plano_dias` | without GLP-1 | days, 0–7 (fewer is better) |
+| `stress` | without GLP-1 | `nunca` · `as_vezes` · `varias_vezes` |
+| `dificuldade`, `o_que_correu_bem`, `melhorar` | both | free text |
+| `peso` | both | kg, one decimal (stays in the feedback; not copied to `measurements`) |
+| `perimetro` | both | cm, one decimal (stays in the feedback; not copied to `measurements`) |
+| `mensagem` | both | free text to the professional |
 
 ## Documents, consent and requests
 
