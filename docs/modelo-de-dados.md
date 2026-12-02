@@ -70,6 +70,7 @@ The questions are in [decisoes.md](decisoes.md) ("Perguntas do feedback semanal"
 ## Access rules (row-level security)
 
 - **Professional:** reads and writes every row of her own patients (`patients.professional_id = auth.uid()`), including the clinical record.
+- **Professional needs the second step:** every professional rule above and below (her own row in `professionals`, her patients, foods and products writes, storage) holds only when the session's second step is done (`aal2`, authenticator app) and that step is less than 7 days old (the website session length). Without it she reads and writes nothing of the professional side. Patients' rules (the app) do not change. (INU-6, INU-45)
 - **Patient:** reads only her own rows, and **never** `clinical_records`, `clinical_notes` or `clinical_attachments`. She reads plans (published versions only), documents, measurements, doses, her feedback and replies.
 - **Patient can write only:** `measurements` (as `pending`, `recorded_by = patient`), `feedback` (her own, before the week closes), `product_scans`, `consents`, `data_requests`, `documents.seen_at`.
 - **Foods and products:** readable by every signed-in user; written only by professionals (patients create `pending` products only through `product_scans`).
