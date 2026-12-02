@@ -74,6 +74,7 @@ kotlin {
                 implementation(libs.ktor.client.core)
                 implementation(libs.supabase.auth)
                 implementation(libs.supabase.postgrest)
+                implementation(libs.kotlinx.datetime)
             }
         }
         androidMain.dependencies {
