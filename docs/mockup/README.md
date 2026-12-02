@@ -12,7 +12,7 @@ Ecrãs de referência para as tarefas da primeira versão (INU-5 a INU-28). Most
 ### Website da nutricionista
 | Ecrã | Ficheiro | Tarefas |
 |---|---|---|
-| Entrar (passkey ou código por email) | `Site-Login.dc.html` | INU-6 |
+| Entrar (código da app autenticadora) | `Site-Login.dc.html` | INU-6 |
 | Pacientes | `Site-Pacientes.dc.html` | INU-7 |
 | Gestor de utilizadores (só as contas da app) | `Site-Utilizadores.dc.html` | INU-7 |
 | Resumo da paciente, evolução e registos | `Main.dc.html` | INU-8, INU-12, INU-13 |
@@ -55,7 +55,7 @@ Os ecrãs foram revistos contra as tarefas INU-5 a INU-28 e as decisões desse d
 - O ecrã de consentimento é novo.
 
 **Website**
-- O login tem passkey ou código por email, e a sessão dura 7 dias.
+- O login pede o código de uma app autenticadora como segundo passo, e a sessão dura 7 dias. No primeiro acesso registam-se duas apps autenticadoras (INU-37).
 - O gestor da equipa passou para a fase seguinte. A página de utilizadores fica com as contas da app e explica o que faz desativar o acesso.
 - Os pacientes têm a próxima consulta. O aviso "plano a terminar" lembra de marcar a consulta.
 - O resumo da paciente tem as perguntas do feedback, a massa gorda e a massa muscular (com a escolha kg ou %), e a próxima consulta.
