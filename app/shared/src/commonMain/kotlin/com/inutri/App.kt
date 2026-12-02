@@ -60,6 +60,9 @@ import com.inutri.resources.nunito_extrabold
 import com.inutri.resources.nunito_regular
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
+import kotlin.time.Clock
 import org.jetbrains.compose.resources.Font
 
 @Composable
@@ -69,7 +72,7 @@ private fun nunito() = FontFamily(
     Font(Res.font.nunito_extrabold, FontWeight.ExtraBold),
 )
 
-private val LocalBody = staticCompositionLocalOf { TextStyle(color = Brand.Seed, fontSize = 16.sp) }
+internal val LocalBody = staticCompositionLocalOf { TextStyle(color = Brand.Seed, fontSize = 16.sp) }
 
 fun statusText(status: ServerStatus): String = when (status) {
     ServerStatus.NotConfigured -> "Servidor por configurar"
@@ -78,11 +81,13 @@ fun statusText(status: ServerStatus): String = when (status) {
     ServerStatus.Unreachable -> "Sem ligação ao servidor"
 }
 
-/** The patient app: sign-in (INU-15). The home screen comes in INU-16. */
+/** The patient app: sign-in (INU-15) and the weekly feedback (INU-17). The home screen comes in INU-16. */
 @Composable
 fun App(platform: PlatformServices) {
-    val controller = remember {
-        AuthController(buildServerConfig?.let { SupabasePatientAuth(supabaseClient(it)) }, platform.lock, platform.flags)
+    val client = remember { buildServerConfig?.let { supabaseClient(it) } }
+    val controller = remember { AuthController(client?.let { SupabasePatientAuth(it) }, platform.lock, platform.flags) }
+    val feedback = remember {
+        FeedbackController(client?.let { SupabaseFeedback(it) }) { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     }
     val state by controller.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -111,7 +116,7 @@ fun App(platform: PlatformServices) {
             Screen.RecoveryCode -> RecoveryCodeScreen(state, act = ::act)
             is Screen.NewPassword -> NewPasswordScreen(state, screen.firstAccess, act = ::act)
             Screen.Locked -> LockedScreen(state, act = ::act)
-            Screen.Home -> HomeScreen(act = ::act)
+            Screen.Home -> HomeScreen(feedback, act = ::act)
         }
     }
 }
@@ -230,12 +235,24 @@ private fun LockedScreen(state: AuthUiState, act: Act) {
     }
 }
 
+/** Signed in. The real home screen comes in INU-16; for now it opens the weekly feedback (INU-17). */
 @Composable
-private fun HomeScreen(act: Act) {
+private fun HomeScreen(feedback: FeedbackController, act: Act) {
+    var inFeedback by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    if (inFeedback) return FeedbackScreen(feedback, onBack = { inFeedback = false })
+    fun open(page: FeedbackPage) {
+        inFeedback = true
+        scope.launch { feedback.open(page) }
+    }
     Page {
         Spacer(Modifier.weight(1f))
         Header("Já entraste!", "O teu plano e a tua evolução vão aparecer aqui.")
-        Form { LinkButton("Sair") { act { signOut() } } }
+        Form {
+            MainButton("Feedback da semana", busy = false) { open(FeedbackPage.Form) }
+            LinkButton("O que estás a manter") { open(FeedbackPage.Keeping) }
+            LinkButton("Sair") { act { signOut() } }
+        }
         Spacer(Modifier.weight(1f))
     }
 }
@@ -245,7 +262,7 @@ private fun HomeScreen(act: Act) {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun Page(content: @Composable ColumnScope.() -> Unit) {
+internal fun Page(content: @Composable ColumnScope.() -> Unit) {
     Box(Modifier.fillMaxSize().background(Brand.Cream).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 480.dp).fillMaxSize().verticalScroll(rememberScrollState())
@@ -257,7 +274,7 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Header(title: String?, subtitle: String?) {
+internal fun Header(title: String?, subtitle: String?) {
     val body = LocalBody.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Logo()
@@ -274,12 +291,12 @@ private fun Header(title: String?, subtitle: String?) {
 }
 
 @Composable
-private fun Form(content: @Composable ColumnScope.() -> Unit) {
+internal fun Form(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
 }
 
 @Composable
-private fun Field(label: String, value: String, onChange: (String) -> Unit, keyboard: KeyboardType, secret: Boolean = false) {
+internal fun Field(label: String, value: String, onChange: (String) -> Unit, keyboard: KeyboardType, secret: Boolean = false) {
     val body = LocalBody.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(label, style = body.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp))
@@ -299,7 +316,7 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, keyb
 }
 
 @Composable
-private fun MainButton(text: String, busy: Boolean, onClick: () -> Unit) {
+internal fun MainButton(text: String, busy: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().padding(top = 6.dp)
             .background(if (busy) Brand.Rind.copy(alpha = 0.6f) else Brand.Rind, RoundedCornerShape(99.dp))
@@ -315,7 +332,7 @@ private fun MainButton(text: String, busy: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.LinkButton(text: String, onClick: () -> Unit) {
+internal fun ColumnScope.LinkButton(text: String, onClick: () -> Unit) {
     BasicText(
         text,
         modifier = Modifier.align(Alignment.CenterHorizontally).clickable(role = Role.Button, onClick = onClick).padding(10.dp),
@@ -325,7 +342,7 @@ private fun ColumnScope.LinkButton(text: String, onClick: () -> Unit) {
 
 /** Information on light green; a problem on light salmon. Never red (brand tone). */
 @Composable
-private fun NoticeBox(notice: Notice?) {
+internal fun NoticeBox(notice: Notice?) {
     if (notice == null) return
     BasicText(
         notice.text,
