@@ -73,10 +73,13 @@ kotlin {
                 implementation(libs.compose.uiToolingPreview)
                 implementation(libs.ktor.client.core)
                 implementation(libs.supabase.auth)
+                implementation(libs.supabase.postgrest)
             }
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.androidx.biometric)
+            implementation(libs.androidx.fragment)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

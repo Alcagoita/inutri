@@ -3,6 +3,7 @@ package com.inutri
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -27,10 +28,11 @@ fun serverConfigOf(url: String, publishableKey: String): ServerConfig? {
 /** The configuration this build was made with (app/local.properties or environment variables). */
 val buildServerConfig: ServerConfig? = serverConfigOf(AppConfig.SUPABASE_URL, AppConfig.SUPABASE_PUBLISHABLE_KEY)
 
-/** The app's Supabase client (official Kotlin client). Login comes in a later task. */
+/** The app's Supabase client (official Kotlin client). Auth keeps the session on the phone. */
 fun supabaseClient(config: ServerConfig): SupabaseClient =
     createSupabaseClient(config.url, config.publishableKey) {
         install(Auth)
+        install(Postgrest)
     }
 
 /** Asks Supabase Auth whether it is up. Sends no personal data. */
