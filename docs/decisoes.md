@@ -4,6 +4,19 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 2 de dezembro de 2026 — consentimento na app ou por email; manual só sem email (INU-56)
+
+- **Decisão:** o consentimento é dado **sempre pela própria paciente, na app ou por email**.
+  1. **Paciente com app:** dá o consentimento no primeiro acesso à app (INU-22).
+  2. **Paciente sem app, com email:** a nutricionista pede o consentimento no website. A paciente recebe um email com o texto e um **link para uma página simples** onde carrega em **"Aceito"**. Fica registado sozinho, com a data e a versão do texto. O link serve uma vez e expira, e não leva dados de saúde nem o nome.
+  3. **Paciente sem email:** só neste caso há **consentimento manual**: a nutricionista marca no website "Consentimento recebido", com a data e a versão do texto, e pode anexar o documento assinado (parte privada, bucket `clinical`, nunca enviado para a app).
+  4. **Se depois aderir à app,** dá também o consentimento no primeiro acesso; ficam os dois registados.
+  5. Enquanto não houver consentimento registado, o website mostra **"Consentimento por registar"** na lista e na página da paciente. O aviso **não bloqueia** o trabalho da nutricionista.
+  6. Os textos legais (consentimento, política de privacidade, prazo de conservação) continuam a vir do jurista, antes de haver pacientes reais.
+- **Quem:** Inês Nascimento.
+- **Porquê:** a paciente sem app também tem dados de saúde no website (RGPD, categoria especial). O consentimento dado pela própria paciente fica provado e registado sem depender de papel; o manual fica só para quem não tem email.
+- **Muda:** a página para aceitar o consentimento é a **única página do website para pacientes** (sem login, só com o link do email). Fecha o ponto "Em aberto" da INU-48. Tarefas: INU-57 (modelo de dados), INU-58 (base de dados), INU-59 (website), INU-22 (app).
+
 ## 2 de dezembro de 2026 — dia do feedback, peso no feedback e fome (INU-54)
 
 - **Decisão:**
@@ -25,7 +38,7 @@ As mais recentes ficam no topo.
 - **Porquê:** a paciente pode sair da consulta só com o plano impresso ou em PDF, e nem todas vão usar a app. A nutricionista precisa de ter o processo completo de cada paciente no website desde a primeira consulta, mesmo antes do convite ou sem ele.
 - **Muda:** "criar paciente e convidar para a app" (primeira versão, INU-7) passa a ser dois passos separados; "as contas da app são criadas só pela nutricionista" mantém-se, mas a conta só existe quando ela convida.
 - **Fora, por agora:** enviar o PDF por email a partir do website; um PDF com a evolução (gráficos).
-- **Em aberto (decidir antes de dados reais):** o **consentimento das pacientes sem app**. A INU-22 pede o consentimento no primeiro acesso à app, mas uma paciente sem app também tem dados de saúde no website. Por exemplo: consentimento escrito na consulta, e a nutricionista marca no website que o recebeu, com a data. A ver com o jurista.
+- **Resolvido (INU-56, 2 de dezembro de 2026):** o **consentimento das pacientes sem app** é dado por email, com um link para aceitar; o consentimento manual, registado pela nutricionista, só existe para pacientes sem email. Ver a entrada "consentimento na app ou por email".
 - **Tarefas que saem daqui:** modelo de dados (docs/modelo-de-dados.md) e migração (inutri-web); website: criar paciente sem app, data da consulta e botão "Convidar para a app"; website: plano em PDF ou impressão; INU-8, INU-10, INU-11, INU-12 e INU-13 atualizadas para funcionarem sem a app.
 
 ## 1 de dezembro de 2026 — a paciente define e recupera a palavra-passe na app (INU-40)
