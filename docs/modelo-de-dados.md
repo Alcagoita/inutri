@@ -9,7 +9,7 @@ Conventions: `id uuid` primary keys, `created_at timestamptz default now()`, dat
 | Table | Fields | Notes |
 |---|---|---|
 | `professionals` | `id` (= `auth.users.id`), `name`, `email` | One row per nutritionist. Today only one; built for several (team management later). |
-| `patients` | `id`, `professional_id` → professionals, `auth_user_id` (nullable until the invite is accepted), `name`, `email`, `on_glp1 bool`, `status` (`invited` · `active` · `deactivated`), `invited_at`, `activated_at`, `deactivated_at`, `feedback_weekday` (0–6), `fat_mass_display` (`kg` · `percent`), `muscle_mass_display` (`kg` · `percent`), `next_consult_date` (nullable) | Each patient has exactly one professional. Deactivated: login blocked, all data kept, can be reactivated. |
+| `patients` | `id`, `professional_id` → professionals, `auth_user_id` (nullable until the invite is accepted), `name`, `email` (nullable; unique when set), `on_glp1 bool`, `status` (`no_app` · `invited` · `active` · `deactivated`, default `no_app`), `invited_at`, `activated_at`, `deactivated_at`, `feedback_weekday` (0–6), `fat_mass_display` (`kg` · `percent`), `muscle_mass_display` (`kg` · `percent`), `first_consult_date` (required, defaults to the creation date, editable), `next_consult_date` (nullable) | Each patient has exactly one professional. A patient can exist **without the app and without an email** (INU-48). Deactivated: login blocked, all data kept, can be reactivated. See "Patient app status" below. |
 
 ## Private clinical record (professional only, never readable by the app)
 
@@ -67,12 +67,27 @@ The questions are in [decisoes.md](decisoes.md) ("Perguntas do feedback semanal"
 | `consents` | `id`, `patient_id`, `text_version`, `accepted_at` | No app use without a current consent. |
 | `data_requests` | `id`, `patient_id`, `kind` (`export` · `delete`), `created_at`, `handled_at` | Arrive on the website; handled by the professional. |
 
+## Patient app status
+
+Creating a patient does not invite her (INU-48, 2 December 2026). The invite is a separate, optional step.
+
+| `status` | Meaning | Website label | Rules |
+|---|---|---|---|
+| `no_app` | Created, never invited. Initial state. | Sem app | `email` optional; `invited_at`, `activated_at` and `auth_user_id` empty. |
+| `invited` | Invite email sent; she has not chosen her password yet. | Convidada | `email` required; `invited_at` set. |
+| `active` | She chose her password in the app. | Ativa | `email` required; `auth_user_id` and `activated_at` set. |
+| `deactivated` | Access to the app blocked; every data kept. | Desativada | Only from `invited` or `active`. Reactivating gives back `active` if she was ever activated (`activated_at` set), else `invited`. |
+
+- Moves: `no_app` → `invited` → `active`; `invited` or `active` → `deactivated` → back.
+- The database refuses `invited` or `active` without an `email`, and `no_app` with an `auth_user_id`.
+- `first_consult_date` is the date of the consult where she was registered (today by default, editable). `next_consult_date` stays optional and is not asked when creating her; the list shows "Por marcar" while it is empty.
+
 ## Access rules (row-level security)
 
-- **Professional:** reads and writes every row of her own patients (`patients.professional_id = auth.uid()`), including the clinical record.
+- **Professional:** reads and writes every row of her own patients (`patients.professional_id = auth.uid()`), including the clinical record. This **does not depend on the patient's app status**: record, plan, measurements, doses, documents and clinical record are read and written the same way for `no_app`, `invited`, `active` and `deactivated` (INU-48).
 - **Professional needs the second step:** every professional rule above and below (her own row in `professionals`, her patients, foods and products writes, storage) holds only when the session's second step is done (`aal2`, authenticator app) and that step is less than 7 days old (the website session length). Without it she reads and writes nothing of the professional side. Patients' rules (the app) do not change. (INU-6, INU-45)
 - **Patient:** reads only her own rows, and **never** `clinical_records`, `clinical_notes` or `clinical_attachments`. She reads plans (published versions only), documents, measurements, doses, her feedback and replies.
-- **Patient activates her account:** a database function, `start_patient_session()`, callable only with a session, finds the patient by the session's verified email. If she is `invited`, it links `auth_user_id`, sets `active` and `activated_at`. It returns only the account state (`active`, `deactivated` or `none`), so the app ends the session of a deactivated patient or of someone who is not a patient. The app calls it after every sign-in and after she chooses her password. (INU-15, INU-46)
+- **Patient activates her account:** a database function, `start_patient_session()`, callable only with a session, finds the patient by the session's verified email. If she is `invited`, it links `auth_user_id`, sets `active` and `activated_at`. A `no_app` patient is **never** claimed or activated this way, even when the email matches: she must be invited first (returns `none`). It returns only the account state (`active`, `deactivated` or `none`), so the app ends the session of a deactivated patient or of someone who is not a patient. The app calls it after every sign-in and after she chooses her password. (INU-15, INU-46)
 - **Patient can write only:** `measurements` (as `pending`, `recorded_by = patient`), `feedback` (her own, before the week closes), `product_scans`, `consents`, `data_requests`, `documents.seen_at`.
 - **Foods and products:** readable by every signed-in user; written only by professionals (patients create `pending` products only through `product_scans`).
 - **Storage:** bucket `documents` readable by the owning patient and her professional; bucket `clinical` by the professional only.
