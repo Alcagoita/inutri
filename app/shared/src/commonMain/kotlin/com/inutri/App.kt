@@ -39,8 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -298,6 +300,8 @@ internal fun Form(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 internal fun Field(label: String, value: String, onChange: (String) -> Unit, keyboard: KeyboardType, secret: Boolean = false) {
     val body = LocalBody.current
+    // Not saveable on purpose: the password is hidden again whenever the screen changes (INU-60).
+    var shown by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(label, style = body.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp))
         BasicTextField(
@@ -306,11 +310,19 @@ internal fun Field(label: String, value: String, onChange: (String) -> Unit, key
             singleLine = true,
             textStyle = body,
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-            visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+            visualTransformation = if (secret && !shown) PasswordVisualTransformation() else VisualTransformation.None,
             modifier = Modifier.fillMaxWidth()
                 .background(Color.White, RoundedCornerShape(14.dp))
-                .border(1.dp, Brand.Line, RoundedCornerShape(14.dp))
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .border(1.dp, Brand.Line, RoundedCornerShape(14.dp)),
+            decorationBox = { inner ->
+                Row(
+                    Modifier.padding(start = 16.dp, end = if (secret) 4.dp else 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f).padding(vertical = 14.dp)) { inner() }
+                    if (secret) EyeToggle(shown) { shown = !shown }
+                }
+            },
         )
     }
 }
@@ -368,6 +380,26 @@ private fun ServerStatusRow(status: ServerStatus) {
 }
 
 /** The watermelon slice from the mockup. */
+/** Eye inside a password field: open while the password is shown, crossed out while it is hidden. */
+@Composable
+private fun EyeToggle(shown: Boolean, onToggle: () -> Unit) {
+    val description = if (shown) Texts.HIDE_PASSWORD else Texts.SHOW_PASSWORD
+    Canvas(
+        Modifier.size(44.dp)
+            .clickable(role = Role.Button, onClickLabel = description, onClick = onToggle)
+            .semantics { contentDescription = description }
+            .padding(11.dp),
+    ) {
+        val unit = size.width / 22f
+        val stroke = Stroke(width = 1.8f * unit, cap = StrokeCap.Round)
+        drawOval(Brand.Rind, topLeft = Offset(1 * unit, 5 * unit), size = Size(20 * unit, 12 * unit), style = stroke)
+        drawCircle(Brand.Rind, radius = 3 * unit, center = Offset(11 * unit, 11 * unit))
+        if (!shown) {
+            drawLine(Brand.Rind, Offset(3 * unit, 20 * unit), Offset(19 * unit, 2 * unit), strokeWidth = 1.8f * unit, cap = StrokeCap.Round)
+        }
+    }
+}
+
 @Composable
 private fun Logo() {
     Canvas(Modifier.size(72.dp)) {

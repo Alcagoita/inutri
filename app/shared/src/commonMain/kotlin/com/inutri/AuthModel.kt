@@ -119,4 +119,6 @@ object Texts {
     const val UNLOCK_REASON = "Confirma que és tu para abrires a app."
     const val UNLOCK_FAILED = "Não foi possível confirmar que és tu. Tenta outra vez."
     const val SIGNED_OUT = "Saíste da app."
+    const val SHOW_PASSWORD = "Mostrar palavra-passe"
+    const val HIDE_PASSWORD = "Esconder palavra-passe"
 }
