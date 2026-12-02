@@ -20,6 +20,7 @@ A change that breaks one needs an owner's decision first, recorded in [docs/deci
 - **Every plan is built by hand for one patient.** Never generate, copy or suggest a plan automatically.
 - **Only the professional adds support documents and tools.** The patient can read them, never add or change them.
 - **No medical advice.** The app never recommends doses, medication or treatment. For GLP-1 it only records the doses the professional enters and reminds the patient on the day of the dose.
+- **The website works fully without the app.** The patient's record, clinical history, measurements, doses, plan sheet, guidance and support documents are always available and editable on the website, whatever the patient's app status. Only what comes from the patient needs the app: weekly feedback, measurements she records, reminders (decided 2 December 2026, INU-48).
 
 ## Model facts
 - Each patient has exactly one professional.
@@ -30,7 +31,7 @@ A change that breaks one needs an owner's decision first, recorded in [docs/deci
 - For GLP-1 patients, the professional records each dose with its date, so doses can be compared over time with weight and body-measurement results. The patient sees the recorded doses in the app; the app never advises on doses or symptoms.
 - Measurements are weight, waist (abdominal perimeter), hip, fat mass and muscle mass. The professional records them on the website and the patient can record them in the app; a patient's entry reaches the professional's reports "to confirm".
 - Each patient has a **private clinical record** (personal and clinical data from the first visit, plus notes from each visit). Only the professional sees it; it is never sent to the app.
-- Patient accounts are created only by the professional (email invite). Notification and email texts never carry health data.
+- Patient accounts are created only by the professional (email invite). **Inviting is optional and separate from creating the patient** ("Convidar para a app", whenever the professional wants, or never). A patient can exist without an email and without the app; the email becomes required only to invite. App status: **Sem app** (on creation) · Convidada · Ativa · Desativada. Creating a patient takes name, group (with or without GLP-1) and the consult date (today by default, editable); the next consult is set later, on the patient's page (decided 2 December 2026, INU-48). Notification and email texts never carry health data.
 - Weight, body measurements and medication are health data: the most sensitive kind of personal data (GDPR special category).
 - Built with **Kotlin Multiplatform** (Android and iOS). The professional side is a **website** (decided in INU-2). The website and the app share one server, which stores health data in Europe.
 
@@ -54,10 +55,10 @@ Decided by Olegário Nascimento on 24 November 2026 (see [docs/decisoes.md](docs
 
 ## First version
 Decided by Inês Nascimento (INU-2 and INU-4 on 23 November 2026; scope closed on 24 November 2026, see [docs/decisoes.md](docs/decisoes.md)). Execution tasks: INU-5 to INU-28 (INU-23 to INU-28 added by the architecture decisions). Anything outside this list needs an owner's decision first.
-- **Professional website:** login with two-step verification; patient list, create patients and invite them to the app; one page per patient (summary and evolution, plan, documents, private clinical record); food database (INSA table, edits, foods added by hand, supermarkets per food); plan as a typical day in a spreadsheet with automatic totals, published to the app; record measurements and GLP-1 doses with dates and see evolution charts; upload support documents; reports page with weekly feedback, patient measurements (confirm or correct) and patient questions.
+- **Professional website:** login with two-step verification; patient list, create patients and, separately and optionally, invite them to the app; one page per patient (summary and evolution, plan, documents, private clinical record); food database (INSA table, edits, foods added by hand, supermarkets per food); plan as a typical day in a spreadsheet with automatic totals, published to the app and printable or saved as PDF in the browser (with the INSA source when it uses INSA foods; decided 2 December 2026, INU-48); record measurements and GLP-1 doses with dates and see evolution charts; upload support documents; reports page with weekly feedback, patient measurements (confirm or correct) and patient questions.
 - **Patient app (Android and iOS):** login and password recovery (account created by the professional); home; read the plan and support documents; weekly feedback (GLP-1 or non-GLP-1 questions) and the behaviours being kept; evolution with recorded doses, and recording weight and measurements; medication-day reminder; shopping guide by supermarket; barcode reader that says whether a product is in the guide and in which meal of the plan.
 - **Both:** consent and privacy screens before any real patient data.
-- **Later, not in the first version:** food diary with meal photos and AI calorie estimates; website team management (inviting other professionals or administrators); messages between professional and patient (the open question at the end of the weekly feedback covers this for now).
+- **Later, not in the first version:** sending the plan PDF by email from the website, and a PDF of the evolution charts (INU-48); food diary with meal photos and AI calorie estimates; website team management (inviting other professionals or administrators); messages between professional and patient (the open question at the end of the weekly feedback covers this for now).
 
 ## Brand and tone
 Decided in INU-3 (Inês Nascimento, 23 November 2026). The app's name is still open.
