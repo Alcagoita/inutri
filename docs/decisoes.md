@@ -19,6 +19,19 @@ As mais recentes ficam no topo.
 - **Porquê:** são valores que a nutricionista acompanha e que vêm nos rótulos e na tabela do INSA; o Auchan é um supermercado onde as pacientes compram.
 - **Fora desta decisão:** os totais do plano continuam com energia, proteína, hidratos, gordura e fibra.
 
+## 1 de dezembro de 2026 — tabela do INSA (INU-38)
+
+- **Decisão:** importar **já** a Tabela da Composição de Alimentos (TCA) do INSA, **versão 7.0 (2025)**, sem custos e sem autorização prévia, para a nutricionista calcular os planos. Substitui a condição «confirmar a licença da tabela do INSA antes de a importar» (INU-4).
+  - **A fonte é obrigatória e fica visível**, com a versão importada, sempre que os dados do INSA são usados: na base de alimentos do website; na folha do plano, quando o plano tem alimentos do INSA; no ecrã do plano da app, quando o plano tem alimentos do INSA e a app mostra valores nutricionais. Texto: «Fonte: Tabela da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P. – INSA. v 7.0 – 2025».
+  - Planos só com alimentos próprios (`manual`) não mostram a linha do INSA.
+  - Alimentos com valores copiados da TCA continuam a ser dados do INSA, mesmo que entrem um a um. A origem de cada alimento fica registada.
+  - A nutricionista também pode importar as suas próprias tabelas em Excel como alimentos `manual`.
+  - Quando o INSA publicar uma nova versão, a atualização é uma tarefa própria, e a linha da fonte passa a indicar a nova versão.
+  - **Pedir confirmação escrita ao INSA mais tarde**, quando o website passar a ser usado por outros profissionais ou o produto for comercializado.
+- **Quem:** Inês Nascimento.
+- **Verificado a 01/12/2026:** a versão atual é a TCA v7.0 (2025), com 1372 alimentos e 50 componentes ou nutrientes. O download em Excel está disponível desde 20/11/2025, gratuito e sem registo, no site PortFIR (https://portfir.insa.min-saude.pt/). A condição de utilização publicada pelo INSA: ao descarregar, aceita-se que a fonte apareça de forma visível onde os dados forem usados.
+- **Porquê:** a tabela é a referência portuguesa, gratuita e publicada para uso com indicação da fonte. Para o uso atual (os planos das pacientes da própria nutricionista), basta indicar a fonte; esperar por uma autorização bloquearia a INU-9 sem necessidade.
+
 ## 1 de dezembro de 2026 — segundo passo do login do website (INU-37)
 
 - **Decisão:** o segundo passo do login da nutricionista no website é uma **app autenticadora (TOTP)**, obrigatória: por exemplo Google Authenticator, Microsoft Authenticator, 1Password ou a app Palavras-passe do iPhone. No primeiro acesso, a nutricionista **regista dois autenticadores** (por exemplo, o telemóvel e o 1Password ou o iPad), para não ficar sem acesso se perder um; se perder todos, um dono repõe o fator no painel da Supabase. As **passkeys** ficam para mais tarde, quando deixarem de ser experimentais na Supabase. O **código por email** como segundo passo cai. Sem SMS. O resto mantém-se: a sessão dura **7 dias** no mesmo computador e "Sair" termina-a logo. Substitui "passkey e, em alternativa, código por email" da decisão "Login da nutricionista (website)".
@@ -185,7 +198,7 @@ Brainstorming de arquitetura com o Olegário Nascimento. Desbloqueia a [INU-5](h
 ### Folha do plano, base de alimentos, ficha clínica e doses na app (INU-4)
 - **Decisão:** entram na primeira versão a folha de cálculo do plano, a base de alimentos (a partir da tabela do INSA, editável e com alimentos adicionados à mão), a ficha clínica privada por paciente e as doses de medicação visíveis na app.
 - **Quem:** Inês Nascimento.
-- **Condição:** confirmar a licença da tabela do INSA antes de a importar.
+- **Condição:** confirmar a licença da tabela do INSA antes de a importar. *(Substituída a 01/12/2026: importar já, com a fonte visível; ver «tabela do INSA (INU-38)».)*
 - **Detalhe:** [INU-4](https://olegarioncnascimento.atlassian.net/browse/INU-4).
 
 ### Identidade visual e tom do feedback (INU-3)
