@@ -4,6 +4,19 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 2 de dezembro de 2026 — biblioteca de documentos de apoio, escolhidos por paciente (INU-61)
+
+- **Decisão:** os documentos de apoio ficam numa **biblioteca da nutricionista**, no website, e ela escolhe quais dá a cada paciente.
+  1. **Biblioteca:** a nutricionista carrega cada documento (PDF, guias, ferramentas) **uma só vez**, com um nome.
+  2. **Escolher por paciente:** na página de cada paciente, a nutricionista **marca os documentos da biblioteca** que quer dar a essa paciente e desmarca os que quer retirar. A paciente só vê os documentos marcados para ela.
+  3. **Carregar a partir da paciente:** um documento carregado na página da paciente entra na biblioteca e fica logo marcado para ela.
+  4. **Atualizar um documento:** trocar o ficheiro na biblioteca atualiza-o para todas as pacientes que o têm, e aparece-lhes como **"Atualizado"**.
+  5. **Retirar da biblioteca:** o website avisa quantas pacientes têm o documento e, se a nutricionista confirmar, retira-o também a essas pacientes.
+  6. **Continua a valer:** só a nutricionista adiciona documentos e a paciente só lê; tudo funciona com pacientes "Sem app" (descarregar ou imprimir na consulta, INU-48).
+- **Quem:** Inês Nascimento.
+- **Porquê:** a nutricionista usa os mesmos guias com muitas pacientes. Uma biblioteca evita carregar o mesmo ficheiro várias vezes e permite atualizar um guia num só sítio.
+- **Muda:** "carregar documentos de apoio" (primeira versão, INU-12) passa de documentos carregados em cada paciente para uma biblioteca com documentos escolhidos por paciente. Tarefas: INU-62 (modelo de dados), INU-63 (base de dados), INU-12 (website) e INU-16 (app) atualizadas.
+
 ## 2 de dezembro de 2026 — consentimento na app ou por email; manual só sem email (INU-56)
 
 - **Decisão:** o consentimento é dado **sempre pela própria paciente, na app ou por email**.
