@@ -4,6 +4,20 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 3 de dezembro de 2026 — nível de atividade física agora; passos e desafios depois (INU-65)
+
+- **Decisão (primeira versão):** na página da paciente, no website, há o campo **"Nível de atividade física"**: **Sedentária · Atividade moderada · Atividade intensa**. É preenchido só pela nutricionista e é opcional. Funciona para qualquer paciente, com ou sem app.
+- **Decisão (depois da primeira versão, um bloco próprio, a decidir em detalhe nessa altura):**
+  1. **Passos:** a app lê os passos do telemóvel ou do relógio, pelo Health Connect (Android) e pelo Apple Health (iPhone), com autorização da paciente. Não tem custos de serviço.
+  2. **Metas e desafios por nível:** a nutricionista define, para cada nível, uma meta diária de passos e um desafio semanal, e pode mudar a meta de uma paciente em particular (por exemplo, mobilidade reduzida). A app aplica estas regras e nunca inventa metas nem dá conselhos.
+  3. **No feedback semanal:** ao fechar a semana, a app avalia sozinha o desafio ("Desafio cumprido!" ou "Faltaram 1 200 passos") e mostra-o com os três estados do feedback: *Correu bem* (cumprido); *A construir* (perto, com um limite definido pela nutricionista); *Ficou para a próxima* (longe).
+  4. O desafio entra em "o que estás a manter". Sem dados de passos, aparece "Sem dados de passos esta semana" e **não conta como falha**.
+  5. **No website:** o desafio aparece nos reports e na evolução, ao lado dos outros comportamentos e do peso, como fator de progresso na mudança de hábitos.
+  6. A atividade física é um dado de saúde: fica no servidor europeu, e o consentimento tem de a mencionar.
+- **Quem:** Inês Nascimento.
+- **Porquê:** a atividade física faz parte da mudança de hábitos que o produto acompanha. O nível de atividade é útil desde já para a nutricionista. Os passos e os desafios precisam de ligação ao Health Connect e ao Apple Health, de autorizações nas lojas e de testes em telemóveis reais, o que atrasaria a primeira versão.
+- **Tarefas (primeira versão):** modelo de dados (docs/modelo-de-dados.md), base de dados (migração no `inutri-web`) e website (campo na página da paciente).
+
 ## 2 de dezembro de 2026 — biblioteca de documentos de apoio, escolhidos por paciente (INU-61)
 
 - **Decisão:** os documentos de apoio ficam numa **biblioteca da nutricionista**, no website, e ela escolhe quais dá a cada paciente.
