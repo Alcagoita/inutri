@@ -104,3 +104,4 @@ Trabalho que vai ser preciso e ainda não tem tarefa no Jira:
 - **Publicar a app para teste** (TestFlight e teste interno do Google Play), com as contas Apple Developer (99 USD/ano) e Google Play (25 USD, uma vez), pagas pelos donos.
 - **Passar para produção:** website no domínio final, app a apontar para o projeto Supabase de produção.
 - **Nome da app**, ainda por decidir.
+- **Passos e desafios de atividade física** (depois da primeira versão, INU-65): ler os passos pelo Health Connect e pelo Apple Health; metas diárias e desafios semanais por nível, definidos pela nutricionista; o resultado do desafio no feedback semanal, em "o que estás a manter", nos reports e na evolução. A decidir em detalhe quando chegar a vez.
