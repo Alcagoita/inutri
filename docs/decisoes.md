@@ -4,6 +4,38 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 4 de dezembro de 2026 — separador de necessidades nutricionais na página da paciente (INU-76)
+
+- **Decisão:** a página da paciente, no website, ganha o separador **"Necessidades"**, com os cálculos das necessidades nutricionais. É só para a nutricionista e **nunca aparece na app**. São valores de referência: a nutricionista ajusta tudo à mão, e o plano continua a ser feito à mão.
+  1. **Dados de partida**, pré-preenchidos e editáveis em cada cálculo:
+     - **peso** e **perímetro da cintura**: as últimas medições confirmadas;
+     - **altura** e **data de nascimento** (idade): da ficha clínica;
+     - **género** (Feminino · Masculino): campo novo na **ficha clínica privada**;
+     - **nível de atividade**: o da INU-65.
+  2. **IMC** com a classificação da OMS: baixo peso < 18,5 · normal 18,5–24,9 · excesso de peso 25–29,9 · obesidade I 30–34,9 · obesidade II 35–39,9 · obesidade III ≥ 40.
+  3. **Perímetro da cintura** com o nível de risco da OMS, por género:
+     - mulheres: aumentado a partir de 80 cm, muito aumentado a partir de 88 cm;
+     - homens: aumentado a partir de 94 cm, muito aumentado a partir de 102 cm.
+  4. **Metabolismo basal:** fórmula de **Mifflin-St Jeor**.
+  5. **Necessidades energéticas:** basal × fator de atividade, que a nutricionista pode alterar.
+     - Sedentária **1,2**
+     - Atividade moderada **1,55**
+     - Atividade intensa **1,725**
+  6. **Peso ideal:** IMC 22 × altura², com o intervalo de peso saudável (IMC 18,5–24,9).
+  7. **Peso ajustado:** ideal + 0,25 × (atual − ideal). Usa-se quando o IMC ≥ 30.
+  8. **Necessidades hídricas:** intervalo de **30–35 ml por kg** (peso ajustado quando o IMC ≥ 30).
+  9. **Objetivo e macronutrientes.** O objetivo dá as kcal de destino e as percentagens de partida (proteína / hidratos / gordura da energia):
+     - **perda de peso:** −500 kcal, 25 / 45 / 30;
+     - **manutenção:** 20 / 50 / 30;
+     - **ganho de massa:** +300 kcal, 25 / 50 / 25.
+  10. **Caso clínico GLP-1:** a proteína parte de **1,2 g por kg de peso ajustado**, e nunca fica abaixo de 25 %. Os hidratos e a gordura dividem o resto em 60 / 40.
+  11. **Ajuste à mão:** a nutricionista ajusta livremente as kcal e as percentagens, e vê os gramas de cada macronutriente.
+  12. **Cada cálculo fica guardado com a data**, com os dados usados e as metas escolhidas, para se ver a evolução. Um cálculo guardado não muda depois, mesmo que mudem as fórmulas ou as medições.
+  13. Sem altura, género ou data de nascimento, o separador diz o que falta em vez de calcular.
+- **Quem:** Inês Nascimento.
+- **Porquê:** a nutricionista faz estes cálculos em todas as consultas. Tê-los na página da paciente, com os dados que já lá estão, poupa tempo e evita erros de cópia. Guardá-los com a data mostra como as necessidades mudam ao longo do acompanhamento. O género fica na ficha clínica privada porque só serve às fórmulas e à classificação da cintura.
+- **Tarefas:** INU-76 (esta decisão e o modelo de dados), INU-77 (base de dados, migração no `inutri-web`), INU-78 (website, separador "Necessidades").
+
 ## 4 de dezembro de 2026 — separadores da app (Início, Nutrição, Progresso, Hábitos), receitas, ferramentas e diário (INU-70)
 
 - **Decisão (primeira versão):**
