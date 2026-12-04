@@ -32,10 +32,12 @@ Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu
 | **3. Entrar** | [INU-6](https://olegarioncnascimento.atlassian.net/browse/INU-6) login da nutricionista · [INU-15](https://olegarioncnascimento.atlassian.net/browse/INU-15) login da paciente · [INU-9](https://olegarioncnascimento.atlassian.net/browse/INU-9) base de alimentos · [INU-28](https://olegarioncnascimento.atlassian.net/browse/INU-28) Sentry | As duas pessoas entram; a base de alimentos existe |
 | **4. Pacientes** | [INU-7](https://olegarioncnascimento.atlassian.net/browse/INU-7) lista, criar paciente e convite · [INU-17](https://olegarioncnascimento.atlassian.net/browse/INU-17) feedback semanal na app · [INU-22](https://olegarioncnascimento.atlassian.net/browse/INU-22) consentimento · [INU-27](https://olegarioncnascimento.atlassian.net/browse/INU-27) ligar códigos de barras | A nutricionista cria pacientes e, se quiser, convida-as para a app (INU-48); a paciente dá consentimento e envia feedback |
 | **5. Página da paciente** | [INU-8](https://olegarioncnascimento.atlassian.net/browse/INU-8) página com separadores | A nutricionista abre cada paciente |
-| **6. Trabalho da nutricionista** | [INU-10](https://olegarioncnascimento.atlassian.net/browse/INU-10) folha do plano · [INU-11](https://olegarioncnascimento.atlassian.net/browse/INU-11) ficha clínica · [INU-12](https://olegarioncnascimento.atlassian.net/browse/INU-12) documentos · [INU-13](https://olegarioncnascimento.atlassian.net/browse/INU-13) medições e doses · [INU-14](https://olegarioncnascimento.atlassian.net/browse/INU-14) reports | O website está completo |
-| **7. App da paciente** | [INU-16](https://olegarioncnascimento.atlassian.net/browse/INU-16) início, plano e documentos · [INU-18](https://olegarioncnascimento.atlassian.net/browse/INU-18) evolução e medições · [INU-19](https://olegarioncnascimento.atlassian.net/browse/INU-19) lembrete da toma · [INU-26](https://olegarioncnascimento.atlassian.net/browse/INU-26) lembrete do feedback | A paciente vê o plano, a evolução e recebe lembretes |
+| **6. Trabalho da nutricionista** | [INU-10](https://olegarioncnascimento.atlassian.net/browse/INU-10) folha do plano · [INU-11](https://olegarioncnascimento.atlassian.net/browse/INU-11) ficha clínica · [INU-12](https://olegarioncnascimento.atlassian.net/browse/INU-12) documentos · [INU-13](https://olegarioncnascimento.atlassian.net/browse/INU-13) medições e doses · [INU-14](https://olegarioncnascimento.atlassian.net/browse/INU-14) reports · [INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74) categoria dos documentos (documento, receita, ferramenta) | O website está completo |
+| **7. App da paciente** | [INU-16](https://olegarioncnascimento.atlassian.net/browse/INU-16) início, plano e documentos · [INU-18](https://olegarioncnascimento.atlassian.net/browse/INU-18) evolução e medições · [INU-19](https://olegarioncnascimento.atlassian.net/browse/INU-19) lembrete da toma · [INU-26](https://olegarioncnascimento.atlassian.net/browse/INU-26) lembrete do feedback · [INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75) separadores Início, Nutrição, Progresso e Hábitos | A paciente vê o plano, as receitas, as ferramentas e o progresso, e recebe lembretes |
 | **8. Compras** | [INU-20](https://olegarioncnascimento.atlassian.net/browse/INU-20) guia de compras | Guia por supermercado |
 | **9. Fecho** | [INU-21](https://olegarioncnascimento.atlassian.net/browse/INU-21) código de barras · [INU-25](https://olegarioncnascimento.atlassian.net/browse/INU-25) leitura sem internet | A app completa da primeira versão |
+
+**Separadores da app (INU-70, 04/12/2026).** A maqueta ([INU-71](https://olegarioncnascimento.atlassian.net/browse/INU-71)) e o modelo de dados da categoria dos documentos ([INU-72](https://olegarioncnascimento.atlassian.net/browse/INU-72)) não dependem de nada além da decisão e podem começar já. A migração ([INU-73](https://olegarioncnascimento.atlassian.net/browse/INU-73)) vem depois da INU-72. O website ([INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74)) entra na fase 6, depois da INU-12 e da INU-73. A app ([INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75)) entra na fase 7, depois das INU-16, INU-18, INU-19, INU-71 e INU-73.
 
 **Caminho crítico** (a sequência mais longa, que define o tempo total): INU-23 → INU-5 → INU-6 → INU-7 → INU-8 → INU-10 → INU-16 → INU-20 → INU-25. Atrasar uma destas atrasa tudo; as outras têm folga.
 
@@ -79,6 +81,14 @@ flowchart LR
   27 --> 21
   16 --> 25[INU-25 Sem internet]
   20 --> 25
+  72[INU-72 Categoria: modelo] --> 73[INU-73 Categoria: migração]
+  12 --> 74[INU-74 Website: categoria]
+  73 --> 74
+  16 --> 75[INU-75 App: separadores]
+  18 --> 75
+  19 --> 75
+  71[INU-71 Maqueta: separadores] --> 75
+  73 --> 75
 ```
 
 ## Duas pessoas, duas linhas
@@ -105,3 +115,6 @@ Trabalho que vai ser preciso e ainda não tem tarefa no Jira:
 - **Passar para produção:** website no domínio final, app a apontar para o projeto Supabase de produção.
 - **Nome da app**, ainda por decidir.
 - **Passos e desafios de atividade física** (depois da primeira versão, INU-65): ler os passos pelo Health Connect e pelo Apple Health; metas diárias e desafios semanais por nível, definidos pela nutricionista; o resultado do desafio no feedback semanal, em "o que estás a manter", nos reports e na evolução. A decidir em detalhe quando chegar a vez.
+- **Diário alimentar na app** (depois da primeira versão, INU-70): no separador Hábitos, ativado pela nutricionista só para quem precisa, com o atalho "Registar refeição" no Início; a refeição, a fome antes e depois, onde e com quem; sem "bom" ou "mau", sem vermelho e sem pontuações; calorias, se houver, só no website; estimativa por IA, se existir, num serviço na Europa e no consentimento.
+- **"Perguntar à nutricionista"** (depois da primeira versão, INU-70): um botão no Início, com o prazo de resposta escolhido pela nutricionista e o aviso "Em caso de urgência ou sobre a medicação, fala com o teu médico". Até lá, as perguntas chegam no fim do feedback semanal.
+- **Receitas com ingredientes e passos e ferramentas interativas** (depois da primeira versão, INU-70): receitas ligadas ao plano ("Ideias para este lanche") e ao guia de compras ("Pôr os ingredientes no guia de compras"); ferramentas cujas respostas chegam aos reports.

@@ -4,6 +4,26 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 4 de dezembro de 2026 — separadores da app (Início, Nutrição, Progresso, Hábitos), receitas, ferramentas e diário (INU-70)
+
+- **Decisão (primeira versão):**
+  1. **Quatro separadores na app:** **Início · Nutrição · Progresso · Hábitos**, em vez de Início, Plano, Compras, Evolução e Documentos.
+  2. **Regra de arrumação**, simples para a paciente:
+     - **Nutrição:** o que a nutricionista lhe dá, só para ler. De cima para baixo: plano, receitas, guia de compras, documentos de apoio.
+     - **Hábitos:** o que a paciente faz e regista. "O que estás a manter" (do feedback semanal) e as ferramentas de acompanhamento alimentar escolhidas pela nutricionista. Mais tarde, a atividade física (INU-65) e o diário alimentar.
+     - **Progresso:** os resultados ao longo do tempo (gráficos, medições, doses). É o antigo "Evolução": "Progresso" é mais caloroso e motivador.
+  3. **Receitas e ferramentas na biblioteca de documentos:** cada documento da biblioteca tem uma **categoria**: documento, receita ou ferramenta. As receitas aparecem na secção Receitas da Nutrição, as ferramentas nos Hábitos e os outros nos documentos de apoio. A nutricionista continua a escolher o que dá a cada paciente (INU-61). A app nunca sugere nada sozinha.
+  4. **Na app, "Ferramentas"**, nunca "coaching". "Coaching alimentar" fica para a comunicação da clínica.
+  5. **Uma ficha de registo alimentar em PDF** pode ser dada como ferramenta a quem precisar, antes de existir o diário na app.
+- **Decisão (depois da primeira versão):**
+  6. **Diário alimentar na app**, no separador Hábitos, ativado pela nutricionista só para as pacientes que precisam, com o atalho "Registar refeição" no Início. Regista-se a refeição e também a fome antes e depois, onde e com quem. Sem "bom" ou "mau", sem vermelho e sem pontuações. Se houver calorias, aparecem só à nutricionista, no website. A estimativa por IA, se existir, é feita num serviço alojado na Europa e consta do consentimento.
+  7. **"Perguntar à nutricionista":** um botão no Início, não um chat nem um separador. Mostra o prazo de resposta escolhido pela nutricionista (por exemplo "A Inês responde em até 2 dias úteis") e o aviso "Em caso de urgência ou sobre a medicação, fala com o teu médico". Até lá, as perguntas chegam no fim do feedback semanal.
+  8. **Receitas com ingredientes e passos** ligadas ao plano ("Ideias para este lanche") e ao guia de compras ("Pôr os ingredientes no guia de compras"). Ferramentas interativas cujas respostas chegam aos relatórios.
+- **Cuidados de marca:** os títulos das receitas não prometem resultados ("Panquecas de aveia e banana", nunca "para emagrecer" nem "detox"). Os valores nutricionais a partir do INSA levam a linha da fonte. As ferramentas usam convites ("Experimenta…", "Esta semana, repara em…"), nunca ordens.
+- **Quem:** Inês Nascimento, com o Branding Manager.
+- **Porquê:** a app passa a estar organizada pelas áreas da vida da paciente e não por funcionalidades. Quatro separadores cabem bem no telemóvel. O acompanhamento alimentar reforça a promessa da marca (hábitos e acompanhamento, não dieta), e as promessas mantêm-se: só a nutricionista cria planos e coloca conteúdo, e a paciente só lê o que vem dela.
+- **Muda:** os separadores da app construídos nas INU-16, INU-18 e INU-19 são reorganizados, sem mudar o que cada ecrã faz. Tarefas (primeira versão): INU-71 (maqueta), INU-72 (modelo de dados), INU-73 (base de dados), INU-74 (website) e INU-75 (app). Os pontos 6, 7 e 8 ainda não têm tarefa.
+
 ## 3 de dezembro de 2026 — nível de atividade física agora; passos e desafios depois (INU-65)
 
 - **Decisão (primeira versão):** na página da paciente, no website, há o campo **"Nível de atividade física"**: **Sedentária · Atividade moderada · Atividade intensa**. É preenchido só pela nutricionista e é opcional. Funciona para qualquer paciente, com ou sem app.
