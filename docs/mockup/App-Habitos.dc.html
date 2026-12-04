@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>App · Hábitos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5135}a:hover{color:#2E2A26}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FBF6EE; font-family: Nunito, system-ui, sans-serif; color: #2E2A26; display: flex; flex-direction: column; overflow: hidden">
+
+<div style="flex: 1; overflow: hidden; padding: 28px 20px 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; color: #1F5135">Hábitos</h1>
+<p style="margin: 0; font-size: 15px">O que fazes no dia a dia, ao teu ritmo.</p>
+</div>
+
+<a href="App-Semana.dc.html" style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px; text-decoration: none; color: #2E2A26; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><strong style="font-size: 16px; color: #1F5135">O que estás a manter</strong><span aria-hidden="true" style="font-size: 20px; color: #1F5135">›</span></div>
+<span style="font-size: 13px; color: #5E574F">Semana 12 · do teu feedback semanal</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: #DDEFC8">Adesão ao plano · 6 dias</span>
+<span style="font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: #DDEFC8">Proteína · 5 dias</span>
+<span style="font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: #F2C26B">Água · 4 dias</span>
+</div>
+</a>
+
+<section aria-labelledby="tools" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="tools" style="margin: 0; font-size: 17px; font-weight: 800; color: #1F5135">Ferramentas da Inês</h2>
+<sc-for list="{{ tools }}" as="t" hint-placeholder-count="2">
+<a href="#" style="background: #FFFFFF; border-radius: 16px; padding: 12px 14px; text-decoration: none; color: #2E2A26; display: flex; align-items: center; gap: 12px">
+<div style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #DDEFC8; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5135" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 9h6M9 13h6M9 17h3"></path></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px"><strong style="font-size: 15px; color: #1F5135">{{ t.t }}</strong><span style="font-size: 13px; line-height: 1.35">{{ t.s }}</span></div>
+</a>
+</sc-for>
+</section>
+
+<section aria-labelledby="later" style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><h2 id="later" style="margin: 0; font-size: 17px; font-weight: 800; color: #1F5135">Mais tarde</h2><span style="align-self: flex-start; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: #F2C26B; color: #2E2A26">Depois da primeira versão</span></div>
+<div style="border: 2px dashed #D9D2C5; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+<strong style="font-size: 15px; color: #1F5135">Atividade física</strong>
+<span style="font-size: 13px; line-height: 1.35">Os teus passos, lidos do telemóvel, e um desafio por semana escolhido pela Inês.</span>
+</div>
+<a href="App-Diario.dc.html" style="border: 2px dashed #D9D2C5; border-radius: 16px; padding: 12px 14px; text-decoration: none; color: #2E2A26; display: flex; flex-direction: column; gap: 2px">
+<strong style="font-size: 15px; color: #1F5135">Diário alimentar ›</strong>
+<span style="font-size: 13px; line-height: 1.35">Registar as refeições, a fome antes e depois, onde e com quem. Só para quem a Inês ativar.</span>
+</a>
+</section>
+</div>
+
+<nav aria-label="Separadores" style="background: #FFFFFF; border-top: 1px solid #EFE9DE; padding: 8px 4px 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<a href="App-Inicio.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; min-height: 44px; text-decoration: none; font-size: 11px; color: #5E574F; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"></path></svg>Início</a>
+<a href="App-Nutricao.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; min-height: 44px; text-decoration: none; font-size: 11px; color: #5E574F; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5c-2.5-2.5-8-1.5-8 3.5 0 5 3.8 9 8 9s8-4 8-9c0-5-5.5-6-8-3.5z"></path><path d="M12 7.5c0-2 1-3.8 3-4.5"></path></svg>Nutrição</a>
+<a href="App-Progresso.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; min-height: 44px; text-decoration: none; font-size: 11px; color: #5E574F; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 10 12l4 3 6-8"></path></svg>Progresso</a>
+<a href="App-Habitos.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; min-height: 44px; text-decoration: none; font-size: 11px; color: #1F5135; font-weight: 800"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg>Hábitos</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      tools: [
+        { t: 'Registo de sinais de fome', s: 'Esta semana, repara em quando a fome aparece.' },
+        { t: 'Ficha de registo alimentar', s: 'Experimenta anotar dois dias da semana.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

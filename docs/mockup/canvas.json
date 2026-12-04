@@ -79,13 +79,6 @@
       "h": 844,
       "title": "App · O que estás a manter"
     },
-    "App-Evolucao.dc.html": {
-      "x": 2820,
-      "y": 2300,
-      "w": 390,
-      "h": 844,
-      "title": "App · Evolução"
-    },
     "App-Registar.dc.html": {
       "x": 3290,
       "y": 2300,
@@ -114,13 +107,6 @@
       "w": 390,
       "h": 844,
       "title": "App · Código de barras"
-    },
-    "App-Documentos.dc.html": {
-      "x": 4700,
-      "y": 2300,
-      "w": 390,
-      "h": 844,
-      "title": "App · Documentos"
     },
     "Site-Login.dc.html": {
       "x": 0,
@@ -161,6 +147,27 @@
       "h": 844,
       "title": "App · Consentimento (primeiro acesso)",
       "is_interactive": true
+    },
+    "App-Progresso.dc.html": {
+      "x": 2820,
+      "y": 2300,
+      "w": 390,
+      "h": 844,
+      "title": "App · Progresso"
+    },
+    "App-Nutricao.dc.html": {
+      "x": 4700,
+      "y": 2300,
+      "w": 390,
+      "h": 844,
+      "title": "App · Nutrição"
+    },
+    "App-Habitos.dc.html": {
+      "x": 5170,
+      "y": 2300,
+      "w": 390,
+      "h": 844,
+      "title": "App · Hábitos"
     }
   },
   "order": [
@@ -174,11 +181,12 @@
     "App-Plano.dc.html",
     "App-Feedback.dc.html",
     "App-Semana.dc.html",
-    "App-Evolucao.dc.html",
+    "App-Progresso.dc.html",
     "App-Registar.dc.html",
     "App-Compras.dc.html",
     "App-Scanner.dc.html",
-    "App-Documentos.dc.html",
+    "App-Nutricao.dc.html",
+    "App-Habitos.dc.html",
     "Site-Login.dc.html",
     "Site-Pacientes.dc.html",
     "Site-Utilizadores.dc.html",
@@ -208,7 +216,7 @@
       "maxW": 6000
     },
     "noteData": {
-      "x": 5170,
+      "x": 5640,
       "y": 2300,
       "w": 360,
       "text": "Dados inventados: «Ana Martins» e todos os valores são fictícios. O nome «inutri» é provisório até à decisão do nome.",
