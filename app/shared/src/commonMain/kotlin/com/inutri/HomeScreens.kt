@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +43,9 @@ import kotlinx.datetime.LocalDate
 
 /** Signed in: the five tabs (INU-16). The weekly feedback (INU-17) opens over them. */
 @Composable
-fun MainScreen(home: HomeController, feedback: FeedbackController, today: LocalDate, onSignOut: () -> Unit) {
+fun MainScreen(home: HomeController, feedback: FeedbackController, evolution: EvolutionController, today: LocalDate, onSignOut: () -> Unit) {
     val state by home.state.collectAsState()
+    val evolutionState by evolution.state.collectAsState()
     val scope = rememberCoroutineScope()
     var inFeedback by rememberSaveable { mutableStateOf(false) }
     if (inFeedback) return FeedbackScreen(feedback, onBack = { inFeedback = false })
@@ -51,6 +53,9 @@ fun MainScreen(home: HomeController, feedback: FeedbackController, today: LocalD
         inFeedback = true
         scope.launch { feedback.open(page) }
     }
+
+    // Fresh every time she opens Evolução: the professional may have confirmed or added values.
+    LaunchedEffect(state.tab) { if (state.tab == Tab.Evolution) evolution.load() }
 
     Column(Modifier.fillMaxSize().background(Brand.Cream)) {
         Box(Modifier.weight(1f)) {
@@ -60,7 +65,8 @@ fun MainScreen(home: HomeController, feedback: FeedbackController, today: LocalD
                     Tab.Home -> HomeTab(state, today, ::openFeedback, { on -> scope.launch { home.setReminders(on) } }, onSignOut)
                     Tab.Plan -> PlanTab(state, today)
                     Tab.Documents -> DocumentsTab(state) { scope.launch { home.open(it) } }
-                    Tab.Shopping, Tab.Evolution -> ComingSoonTab(state.tab)
+                    Tab.Evolution -> EvolutionTab(evolutionState, state.plan?.start, today, evolution) { scope.launch { evolution.send() } }
+                    Tab.Shopping -> ComingSoonTab(state.tab)
                 }
             }
         }
@@ -111,17 +117,17 @@ private fun TabBar(current: Tab, onSelect: (Tab) -> Unit) {
 }
 
 @Composable
-private fun Title(text: String) {
+internal fun Title(text: String) {
     BasicText(text, Modifier.semantics { heading() }, LocalBody.current.copy(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Brand.Rind))
 }
 
 @Composable
-private fun Small(text: String) {
+internal fun Small(text: String) {
     BasicText(text, style = LocalBody.current.copy(fontSize = 14.sp))
 }
 
 @Composable
-private fun Card(background: Color = Color.White, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun Card(background: Color = Color.White, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     Column(
         Modifier.fillMaxWidth().background(background, shape)
@@ -271,7 +277,7 @@ private fun DocumentsTab(state: HomeUiState, open: (PatientDocument) -> Unit) {
 }
 
 // ---------------------------------------------------------------------------
-// Compras (INU-20) and Evolução (INU-18) come in their own tasks.
+// Compras comes in its own task (INU-20).
 // ---------------------------------------------------------------------------
 
 @Composable

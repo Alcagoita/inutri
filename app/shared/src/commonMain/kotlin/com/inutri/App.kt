@@ -91,6 +91,7 @@ fun App(platform: PlatformServices) {
     val today = { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     val feedback = remember { FeedbackController(client?.let { SupabaseFeedback(it) }, today) }
     val home = remember { HomeController(client?.let { SupabaseHome(it) }, platform.documents, platform.reminders, today) }
+    val evolution = remember { EvolutionController(client?.let { SupabaseEvolution(it) }, today) }
     val state by controller.state.collectAsState()
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(ServerStatus.Checking) }
@@ -98,7 +99,12 @@ fun App(platform: PlatformServices) {
     LaunchedEffect(Unit) { controller.start() }
     // Signed in: load her home; any other screen: forget her data and wipe the documents opened on the phone.
     LaunchedEffect(state.screen == Screen.Home) {
-        if (state.screen == Screen.Home) home.load() else home.reset()
+        if (state.screen == Screen.Home) {
+            home.load()
+        } else {
+            home.reset()
+            evolution.reset()
+        }
     }
     LaunchedEffect(Unit) {
         val http = HttpClient()
@@ -122,7 +128,7 @@ fun App(platform: PlatformServices) {
             Screen.RecoveryCode -> RecoveryCodeScreen(state, act = ::act)
             is Screen.NewPassword -> NewPasswordScreen(state, screen.firstAccess, act = ::act)
             Screen.Locked -> LockedScreen(state, act = ::act)
-            Screen.Home -> MainScreen(home, feedback, today()) { act { signOut() } }
+            Screen.Home -> MainScreen(home, feedback, evolution, today()) { act { signOut() } }
         }
     }
 }
