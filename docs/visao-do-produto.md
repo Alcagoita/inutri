@@ -14,9 +14,10 @@ Tem duas partes:
 - Ver gráficos de evolução e cruzar, ao longo do tempo, as doses de GLP-1 com a perda de peso e os perímetros.
 - Receber os feedbacks semanais e os reports dos pacientes.
 
-**App do paciente** (telemóvel)
-- Consultar o seu plano, os seus dados e a sua evolução.
-- Ver os documentos e ferramentas de apoio que o profissional escolheu para si.
+**App do paciente** (telemóvel), com quatro separadores: **Início · Nutrição · Progresso · Hábitos** (INU-70)
+- **Nutrição**, o que o profissional lhe dá, só para ler: o plano, as receitas, o guia de compras e os documentos de apoio.
+- **Hábitos**, o que o paciente faz e regista: o que está a manter (do feedback semanal) e as ferramentas que o profissional escolheu para si.
+- **Progresso**, os resultados ao longo do tempo: gráficos, medições e doses.
 - Preencher o feedback semanal e os reports do plano.
 - Receber um alerta no dia da toma da medicação (pacientes com GLP-1).
 
@@ -45,10 +46,11 @@ Uma mudança que quebre uma promessa precisa primeiro de uma decisão de um dos 
 ## Primeira versão
 Decidida pela Inês (INU-2, INU-4 e brainstorming de 24/11/2026, ver [decisoes.md](decisoes.md)). Tarefas de execução: INU-5 a INU-28. O website e a app ligam-se por um servidor comum, que guarda os dados de saúde na Europa.
 - **Website:** login com verificação em dois passos; lista de pacientes, criar paciente e, à parte e só se a nutricionista quiser, convidar para a app; página de cada paciente (resumo e evolução, plano, documentos, ficha clínica privada); base de alimentos (tabela INSA, edição, alimentos à mão, supermercados); plano como dia tipo em folha de cálculo, para imprimir ou guardar em PDF; medições (peso, cintura, anca, massa gorda, massa muscular) e doses de GLP-1 com gráficos; biblioteca de documentos de apoio, escolhidos para cada paciente (INU-61); reports com os feedbacks, as medições das pacientes e as perguntas.
-- **App da paciente:** login e recuperação da palavra-passe; plano e os documentos escolhidos para ela (só leitura); feedback semanal e o que está a manter; evolução com as doses e registo de medições; lembrete no dia da toma; guia de compras por supermercado; leitor de código de barras.
+- **App da paciente:** login e recuperação da palavra-passe; quatro separadores, **Início · Nutrição · Progresso · Hábitos** (INU-70); na Nutrição, o plano, as receitas, o guia de compras por supermercado e os documentos de apoio escolhidos para ela (só leitura); nos Hábitos, o que está a manter e as ferramentas escolhidas para ela; no Progresso, a evolução com as doses e o registo de medições; feedback semanal; lembrete no dia da toma; leitor de código de barras.
+- **Receitas e ferramentas** são documentos da biblioteca com uma categoria (documento, receita ou ferramenta), escolhidos pela nutricionista para cada paciente (INU-70). Na app diz-se "Ferramentas", nunca "coaching". Uma ficha de registo alimentar em PDF pode ser dada como ferramenta antes de existir o diário.
 - **Nos dois:** consentimento e privacidade antes de entrarem dados reais.
 - **O website funciona sem a app** (INU-48): a nutricionista acompanha cada paciente por inteiro no website, tenha ela a app ou não. Só o que vem da paciente (feedback, medições registadas por ela, lembretes) precisa da app.
-- **Fica para depois:** diário alimentar com fotos e kcal estimadas pela IA; gestor da equipa no website; mensagens entre nutricionista e paciente.
+- **Fica para depois:** diário alimentar nos Hábitos, ativado pela nutricionista só para quem precisa, com o atalho "Registar refeição" no Início, sem "bom" ou "mau" e com as calorias (se houver, estimadas por IA num serviço na Europa) só no website (INU-70); botão "Perguntar à nutricionista" no Início, com o prazo de resposta e o aviso para falar com o médico em caso de urgência ou sobre a medicação, em vez de um chat (INU-70); receitas com ingredientes e passos ligadas ao plano e ao guia de compras, e ferramentas interativas com respostas nos reports (INU-70); passos e desafios de atividade física (INU-65); gestor da equipa no website.
 
 ## Marca e tom
 Decidido em [INU-3](https://olegarioncnascimento.atlassian.net/browse/INU-3). O nome da app ainda está em aberto.
