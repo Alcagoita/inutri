@@ -57,7 +57,7 @@ fun MainScreen(home: HomeController, feedback: FeedbackController, today: LocalD
             TabPage {
                 NoticeBox(state.notice)
                 when (state.tab) {
-                    Tab.Home -> HomeTab(state, today, ::openFeedback, onSignOut)
+                    Tab.Home -> HomeTab(state, today, ::openFeedback, { on -> scope.launch { home.setReminders(on) } }, onSignOut)
                     Tab.Plan -> PlanTab(state, today)
                     Tab.Documents -> DocumentsTab(state) { scope.launch { home.open(it) } }
                     Tab.Shopping, Tab.Evolution -> ComingSoonTab(state.tab)
@@ -152,14 +152,51 @@ private fun LinkCard(title: String, subtitle: String?, onClick: () -> Unit) {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun ColumnScope.HomeTab(state: HomeUiState, today: LocalDate, openFeedback: (FeedbackPage) -> Unit, onSignOut: () -> Unit) {
+private fun ColumnScope.HomeTab(
+    state: HomeUiState,
+    today: LocalDate,
+    openFeedback: (FeedbackPage) -> Unit,
+    setReminders: (Boolean) -> Unit,
+    onSignOut: () -> Unit,
+) {
+    val body = LocalBody.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Small(longDayLabel(today))
         Title(state.name?.let { "Olá, $it" } ?: "Olá!")
     }
+    // Medication day (INU-19): only the dose the professional recorded, never advice.
+    if (isMedicationDay(state.plan, state.onGlp1, today)) {
+        Card(background = Brand.LightGreen) {
+            BasicText(ReminderTexts.CARD_TITLE, style = body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 17.sp))
+            BasicText(state.dose?.let(ReminderTexts::cardDose) ?: ReminderTexts.CARD_NO_DOSE, style = body.copy(fontSize = 15.sp))
+        }
+    }
     LinkCard("Como correu a tua semana?", "Feedback da semana") { openFeedback(FeedbackPage.Form) }
     LinkCard("O que estás a manter", "Os comportamentos que estás a conseguir manter") { openFeedback(FeedbackPage.Keeping) }
+    if (state.onGlp1 && state.plan?.medicationWeekday != null) {
+        ReminderSwitch(state.remindersOn, setReminders)
+    }
     LinkButton("Sair", onSignOut)
+}
+
+/** On or off for the medication-day notification, kept on the phone. */
+@Composable
+private fun ReminderSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
+    val body = LocalBody.current
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .clickable(role = Role.Switch) { onChange(!on) }
+            .semantics { selected = on }
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(ReminderTexts.SWITCH_LABEL, Modifier.weight(1f), body.copy(fontSize = 15.sp))
+        BasicText(
+            if (on) ReminderTexts.ON else ReminderTexts.OFF,
+            Modifier.background(if (on) Brand.Rind else Brand.Line, RoundedCornerShape(99.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+            body.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (on) Brand.Cream else Brand.Seed),
+        )
+    }
 }
 
 // ---------------------------------------------------------------------------

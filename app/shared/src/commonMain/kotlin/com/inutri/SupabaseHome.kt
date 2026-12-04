@@ -3,6 +3,7 @@ package com.inutri
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
+import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.storage.storage
 import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.LocalDate
@@ -10,6 +11,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -21,9 +23,17 @@ import kotlin.time.Instant
 /** [HomeRepository] on the patient's own rows; row-level security keeps her to her data and to published plans. */
 class SupabaseHome(private val client: SupabaseClient) : HomeRepository {
 
-    override suspend fun name(): String? = call {
-        val rows = jsonRows(client.from("patients").select(Columns.list("name")) { limit(1) }.data)
-        rows.firstOrNull()?.string("name")
+    override suspend fun profile(): HomeProfile? = call {
+        val rows = jsonRows(client.from("patients").select(Columns.list("name", "on_glp1")) { limit(1) }.data)
+        rows.firstOrNull()?.let { HomeProfile(it.string("name"), (it["on_glp1"] as? JsonPrimitive)?.booleanOrNull == true) }
+    }
+
+    override suspend fun doses(): List<Dose> = call {
+        val data = client.from("doses").select(Columns.list("taken_on", "dose_mg")) {
+            order("taken_on", Order.DESCENDING)
+            limit(20)
+        }.data
+        jsonRows(data).mapNotNull(::doseOf)
     }
 
     override suspend fun plans(today: LocalDate): List<PlanRecord> = call {
@@ -111,4 +121,11 @@ fun patientDocumentOf(row: JsonObject): PatientDocument? {
         seenAt = row.string("seen_at")?.let(Instant::parse),
         updatedAt = library.string("updated_at")?.let(Instant::parse),
     )
+}
+
+/** A doses row: the day and the dose in mg. */
+fun doseOf(row: JsonObject): Dose? {
+    val day = row.string("taken_on")?.let(LocalDate::parse) ?: return null
+    val mg = row.number("dose_mg") ?: return null
+    return Dose(day, mg)
 }

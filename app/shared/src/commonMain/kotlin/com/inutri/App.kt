@@ -90,7 +90,7 @@ fun App(platform: PlatformServices) {
     val controller = remember { AuthController(client?.let { SupabasePatientAuth(it) }, platform.lock, platform.flags) }
     val today = { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     val feedback = remember { FeedbackController(client?.let { SupabaseFeedback(it) }, today) }
-    val home = remember { HomeController(client?.let { SupabaseHome(it) }, platform.documents, today) }
+    val home = remember { HomeController(client?.let { SupabaseHome(it) }, platform.documents, platform.reminders, today) }
     val state by controller.state.collectAsState()
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(ServerStatus.Checking) }
