@@ -68,7 +68,7 @@ interface FlagStore {
     var passwordPending: Boolean
 }
 
-class PlatformServices(val lock: DeviceLock, val flags: FlagStore, val documents: DocumentViewer)
+class PlatformServices(val lock: DeviceLock, val flags: FlagStore, val documents: DocumentViewer, val reminders: Reminders)
 
 const val CODE_LENGTH = 6
 const val MIN_PASSWORD_LENGTH = 10 // Same as Supabase Auth (minimum_password_length).

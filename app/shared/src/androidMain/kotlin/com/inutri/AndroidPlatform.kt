@@ -17,7 +17,7 @@ import java.io.File
 import kotlin.coroutines.resume
 
 fun androidPlatform(activity: FragmentActivity) =
-    PlatformServices(AndroidDeviceLock(activity), PrefsFlagStore(activity), AndroidDocumentViewer(activity))
+    PlatformServices(AndroidDeviceLock(activity), PrefsFlagStore(activity), AndroidDocumentViewer(activity), AndroidReminders(activity))
 
 /** Fingerprint, face or the phone's PIN/pattern/password (BiometricPrompt). */
 class AndroidDeviceLock(private val activity: FragmentActivity) : DeviceLock {

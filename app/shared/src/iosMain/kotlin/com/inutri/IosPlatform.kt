@@ -25,7 +25,7 @@ import platform.LocalAuthentication.LAContext
 import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthentication
 import kotlin.coroutines.resume
 
-fun iosPlatform() = PlatformServices(IosDeviceLock(), DefaultsFlagStore(), IosDocumentViewer())
+fun iosPlatform() = PlatformServices(IosDeviceLock(), DefaultsFlagStore(), IosDocumentViewer(), IosReminders())
 
 /** Face ID, Touch ID or the phone code (LAPolicyDeviceOwnerAuthentication). */
 @OptIn(ExperimentalForeignApi::class)

@@ -2,6 +2,7 @@ package com.inutri
 
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -13,6 +14,8 @@ import kotlin.time.Instant
 /** Made-up patient, plan and documents only. */
 private class FakeHome : HomeRepository {
     var name: String? = "Ana Martins"
+    var onGlp1 = false
+    var doses = listOf(Dose(LocalDate.parse("2026-11-16"), 2.5), Dose(LocalDate.parse("2026-11-09"), 2.5))
     var plans = listOf(
         PlanRecord(
             LocalDate.parse("2026-09-01"), LocalDate.parse("2026-12-15"), null,
@@ -31,10 +34,11 @@ private class FakeHome : HomeRepository {
     val seen = mutableListOf<String>()
     var plansAsked: LocalDate? = null
 
-    override suspend fun name(): String? {
+    override suspend fun profile(): HomeProfile? {
         if (fail) throw HomeException()
-        return name
+        return HomeProfile(name, onGlp1)
     }
+    override suspend fun doses() = doses
     override suspend fun plans(today: LocalDate): List<PlanRecord> {
         plansAsked = today
         return plans
@@ -61,12 +65,88 @@ private class FakeViewer(var opens: Boolean = true) : DocumentViewer {
     }
 }
 
+private class FakeReminders : Reminders {
+    override var medicationEnabled = true
+    var scheduled: List<LocalDateTime>? = null
+    var texts: Pair<String, String>? = null
+    var cancelled = 0
+    override suspend fun scheduleMedication(times: List<LocalDateTime>, title: String, text: String) {
+        scheduled = times
+        texts = title to text
+    }
+    override fun cancelMedication() {
+        scheduled = null
+        cancelled++
+    }
+}
+
 class HomeControllerTest {
     private val today = LocalDate.parse("2026-11-23")
     private val now = Instant.parse("2026-11-23T09:00:00Z")
 
-    private fun controller(repository: HomeRepository? = FakeHome(), viewer: DocumentViewer = FakeViewer()) =
-        HomeController(repository, viewer, { today }, { now })
+    private val localNow = LocalDateTime.parse("2026-11-23T08:00:00")
+
+    private fun controller(
+        repository: HomeRepository? = FakeHome(),
+        viewer: DocumentViewer = FakeViewer(),
+        reminders: Reminders = FakeReminders(),
+    ) = HomeController(repository, viewer, reminders, { today }, { now }, { localNow })
+
+    // 2026-11-23 is a Monday (weekday 0); the plan ends on 2026-12-15.
+    private fun glp1Home(weekday: Int? = 0) = FakeHome().apply {
+        onGlp1 = true
+        plans = plans.map { it.copy(medicationWeekday = weekday) }
+    }
+
+    @Test
+    fun aGlp1PatientGetsRemindersUpToThePlanEndWithoutHealthData() = runTest {
+        val reminders = FakeReminders()
+        val home = controller(glp1Home(), reminders = reminders)
+        home.load()
+        val times = assertNotNull(reminders.scheduled)
+        assertEquals(LocalDateTime.parse("2026-11-23T09:00:00"), times.first())
+        assertEquals(LocalDateTime.parse("2026-12-14T09:00:00"), times.last())
+        assertEquals(4, times.size)
+        assertEquals(ReminderTexts.TEXT, reminders.texts?.second)
+        assertEquals(Dose(LocalDate.parse("2026-11-16"), 2.5), home.state.value.dose)
+        assertTrue(home.state.value.onGlp1)
+    }
+
+    @Test
+    fun noRemindersWithoutGlp1OrWithoutAMedicationDay() = runTest {
+        val withoutGlp1 = FakeReminders()
+        val plain = controller(FakeHome().apply { plans = plans.map { it.copy(medicationWeekday = 0) } }, reminders = withoutGlp1)
+        plain.load()
+        assertNull(withoutGlp1.scheduled)
+        assertNull(plain.state.value.dose)
+
+        val noDay = FakeReminders()
+        controller(glp1Home(weekday = null), reminders = noDay).load()
+        assertNull(noDay.scheduled)
+        assertEquals(1, noDay.cancelled)
+    }
+
+    @Test
+    fun switchingRemindersOffCancelsThemAndOnSetsThemAgain() = runTest {
+        val reminders = FakeReminders()
+        val home = controller(glp1Home(), reminders = reminders)
+        home.load()
+        home.setReminders(false)
+        assertFalse(reminders.medicationEnabled)
+        assertFalse(home.state.value.remindersOn)
+        assertNull(reminders.scheduled)
+        home.setReminders(true)
+        assertNotNull(reminders.scheduled)
+    }
+
+    @Test
+    fun herChoiceIsKeptOnThePhone() = runTest {
+        val reminders = FakeReminders().apply { medicationEnabled = false }
+        val home = controller(glp1Home(), reminders = reminders)
+        home.load()
+        assertFalse(home.state.value.remindersOn)
+        assertNull(reminders.scheduled)
+    }
 
     @Test
     fun loadsHerFirstNamePlanAndDocuments() = runTest {
@@ -150,12 +230,14 @@ class HomeControllerTest {
     @Test
     fun tabsAndSignOutWipeHerData() = runTest {
         val viewer = FakeViewer()
-        val home = controller(FakeHome(), viewer)
+        val reminders = FakeReminders()
+        val home = controller(glp1Home(), viewer, reminders)
         home.load()
         home.select(Tab.Documents)
         assertEquals(Tab.Documents, home.state.value.tab)
         home.reset()
         assertEquals(1, viewer.cleared)
+        assertNull(reminders.scheduled)
         assertEquals(HomeUiState(), home.state.value)
     }
 }

@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -13,8 +16,11 @@ class HomeException(cause: Throwable? = null) : Exception("Network", cause)
 
 /** The server side of the home, plan and documents (read only, except marking a document as seen). Throws [HomeException]. */
 interface HomeRepository {
-    /** Her own name; null when she has no patients row she can read. */
-    suspend fun name(): String?
+    /** Her own name and group; null when she has no patients row she can read. */
+    suspend fun profile(): HomeProfile?
+
+    /** The doses the professional recorded for her (GLP-1 only). */
+    suspend fun doses(): List<Dose>
 
     /** Her plans whose dates include [today], each with its published versions. */
     suspend fun plans(today: LocalDate): List<PlanRecord>
@@ -35,6 +41,8 @@ interface DocumentViewer {
     fun clear()
 }
 
+data class HomeProfile(val name: String?, val onGlp1: Boolean)
+
 enum class Tab(val label: String) {
     Home("Início"), Plan("Plano"), Shopping("Compras"), Evolution("Evolução"), Documents("Documentos"),
 }
@@ -46,6 +54,11 @@ data class HomeUiState(
     /** Null: no plan includes today, or none is published ("À espera do teu novo plano"). */
     val plan: ActivePlan? = null,
     val documents: List<PatientDocument> = emptyList(),
+    val onGlp1: Boolean = false,
+    /** The latest dose recorded by the professional, shown on the medication day. */
+    val dose: Dose? = null,
+    /** Her choice: the medication-day notification is on (INU-19). */
+    val remindersOn: Boolean = true,
     /** The document being downloaded, to show "A abrir…". */
     val opening: String? = null,
     val notice: Notice? = null,
@@ -55,8 +68,10 @@ data class HomeUiState(
 class HomeController(
     private val repository: HomeRepository?,
     private val viewer: DocumentViewer,
+    private val reminders: Reminders,
     private val today: () -> LocalDate,
     private val now: () -> Instant = { Clock.System.now() },
+    private val localNow: () -> LocalDateTime = { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()) },
 ) {
     private val _state = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
@@ -68,10 +83,18 @@ class HomeController(
         _state.update { it.copy(loading = true, notice = null) }
         try {
             val day = today()
-            val name = repository.name()
+            val profile = repository.profile()
+            val onGlp1 = profile?.onGlp1 == true
             val plan = activePlan(repository.plans(day), day)
             val documents = sortDocuments(repository.documents())
-            _state.update { it.copy(loading = false, name = firstName(name), plan = plan, documents = documents) }
+            val dose = if (onGlp1) latestDose(repository.doses(), day) else null
+            _state.update {
+                it.copy(
+                    loading = false, name = firstName(profile?.name), plan = plan, documents = documents,
+                    onGlp1 = onGlp1, dose = dose, remindersOn = reminders.medicationEnabled,
+                )
+            }
+            syncReminders()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -107,9 +130,24 @@ class HomeController(
         }
     }
 
-    /** On sign out: forget her data and wipe the files opened on the phone. */
+    /** Turns the medication-day notification on or off (INU-19). */
+    suspend fun setReminders(on: Boolean) {
+        reminders.medicationEnabled = on
+        _state.update { it.copy(remindersOn = on) }
+        syncReminders()
+    }
+
+    /** Sets the next medication-day notifications from the plan, or cancels them. Text without health data. */
+    private suspend fun syncReminders() {
+        val state = _state.value
+        val times = if (state.remindersOn) medicationReminderTimes(state.plan, state.onGlp1, localNow()) else emptyList()
+        if (times.isEmpty()) reminders.cancelMedication() else reminders.scheduleMedication(times, ReminderTexts.TITLE, ReminderTexts.TEXT)
+    }
+
+    /** On sign out: forget her data, wipe the files opened on the phone and cancel her reminders. */
     fun reset() {
         viewer.clear()
+        reminders.cancelMedication()
         _state.value = HomeUiState()
     }
 }
