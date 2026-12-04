@@ -4,6 +4,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.storage.Storage
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -33,6 +34,7 @@ fun supabaseClient(config: ServerConfig): SupabaseClient =
     createSupabaseClient(config.url, config.publishableKey) {
         install(Auth)
         install(Postgrest)
+        install(Storage)
     }
 
 /** Asks Supabase Auth whether it is up. Sends no personal data. */

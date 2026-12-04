@@ -83,19 +83,23 @@ fun statusText(status: ServerStatus): String = when (status) {
     ServerStatus.Unreachable -> "Sem ligação ao servidor"
 }
 
-/** The patient app: sign-in (INU-15) and the weekly feedback (INU-17). The home screen comes in INU-16. */
+/** The patient app: sign-in (INU-15), home, plan and documents (INU-16), and the weekly feedback (INU-17). */
 @Composable
 fun App(platform: PlatformServices) {
     val client = remember { buildServerConfig?.let { supabaseClient(it) } }
     val controller = remember { AuthController(client?.let { SupabasePatientAuth(it) }, platform.lock, platform.flags) }
-    val feedback = remember {
-        FeedbackController(client?.let { SupabaseFeedback(it) }) { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
-    }
+    val today = { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+    val feedback = remember { FeedbackController(client?.let { SupabaseFeedback(it) }, today) }
+    val home = remember { HomeController(client?.let { SupabaseHome(it) }, platform.documents, today) }
     val state by controller.state.collectAsState()
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(ServerStatus.Checking) }
 
     LaunchedEffect(Unit) { controller.start() }
+    // Signed in: load her home; any other screen: forget her data and wipe the documents opened on the phone.
+    LaunchedEffect(state.screen == Screen.Home) {
+        if (state.screen == Screen.Home) home.load() else home.reset()
+    }
     LaunchedEffect(Unit) {
         val http = HttpClient()
         try {
@@ -118,7 +122,7 @@ fun App(platform: PlatformServices) {
             Screen.RecoveryCode -> RecoveryCodeScreen(state, act = ::act)
             is Screen.NewPassword -> NewPasswordScreen(state, screen.firstAccess, act = ::act)
             Screen.Locked -> LockedScreen(state, act = ::act)
-            Screen.Home -> HomeScreen(feedback, act = ::act)
+            Screen.Home -> MainScreen(home, feedback, today()) { act { signOut() } }
         }
     }
 }
@@ -238,27 +242,6 @@ private fun LockedScreen(state: AuthUiState, act: Act) {
 }
 
 /** Signed in. The real home screen comes in INU-16; for now it opens the weekly feedback (INU-17). */
-@Composable
-private fun HomeScreen(feedback: FeedbackController, act: Act) {
-    var inFeedback by rememberSaveable { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    if (inFeedback) return FeedbackScreen(feedback, onBack = { inFeedback = false })
-    fun open(page: FeedbackPage) {
-        inFeedback = true
-        scope.launch { feedback.open(page) }
-    }
-    Page {
-        Spacer(Modifier.weight(1f))
-        Header("Já entraste!", "O teu plano e a tua evolução vão aparecer aqui.")
-        Form {
-            MainButton("Feedback da semana", busy = false) { open(FeedbackPage.Form) }
-            LinkButton("O que estás a manter") { open(FeedbackPage.Keeping) }
-            LinkButton("Sair") { act { signOut() } }
-        }
-        Spacer(Modifier.weight(1f))
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Building blocks
 // ---------------------------------------------------------------------------
