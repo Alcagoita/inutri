@@ -1,0 +1,131 @@
+package com.inutri
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+class HomeException(cause: Throwable? = null) : Exception("Network", cause)
+
+/** The server side of the home, plan and documents (read only, except marking a document as seen). Throws [HomeException]. */
+interface HomeRepository {
+    /** Her own name; null when she has no patients row she can read. */
+    suspend fun name(): String?
+
+    /** Her plans whose dates include [today], each with its published versions. */
+    suspend fun plans(today: LocalDate): List<PlanRecord>
+
+    /** The library documents ticked for her. */
+    suspend fun documents(): List<PatientDocument>
+
+    /** The file of a document ticked for her. */
+    suspend fun download(storagePath: String): ByteArray
+
+    /** Sets seen_at on her patient_documents row (the only column she may change). */
+    suspend fun markSeen(documentId: String, at: Instant)
+}
+
+/** Opens a document file with the phone's own viewer, and wipes the opened files on sign out. */
+interface DocumentViewer {
+    suspend fun open(fileName: String, mimeType: String, bytes: ByteArray): Boolean
+    fun clear()
+}
+
+enum class Tab(val label: String) {
+    Home("Início"), Plan("Plano"), Shopping("Compras"), Evolution("Evolução"), Documents("Documentos"),
+}
+
+data class HomeUiState(
+    val loading: Boolean = true,
+    val tab: Tab = Tab.Home,
+    val name: String? = null,
+    /** Null: no plan includes today, or none is published ("À espera do teu novo plano"). */
+    val plan: ActivePlan? = null,
+    val documents: List<PatientDocument> = emptyList(),
+    /** The document being downloaded, to show "A abrir…". */
+    val opening: String? = null,
+    val notice: Notice? = null,
+)
+
+/** Home, plan and documents (INU-16). [repository] is null when this build has no server. */
+class HomeController(
+    private val repository: HomeRepository?,
+    private val viewer: DocumentViewer,
+    private val today: () -> LocalDate,
+    private val now: () -> Instant = { Clock.System.now() },
+) {
+    private val _state = MutableStateFlow(HomeUiState())
+    val state: StateFlow<HomeUiState> = _state.asStateFlow()
+
+    fun select(tab: Tab) = _state.update { it.copy(tab = tab, notice = null) }
+
+    suspend fun load() {
+        val repository = repository ?: return _state.update { it.copy(loading = false, notice = Notice(Texts.NOT_CONFIGURED, true)) }
+        _state.update { it.copy(loading = true, notice = null) }
+        try {
+            val day = today()
+            val name = repository.name()
+            val plan = activePlan(repository.plans(day), day)
+            val documents = sortDocuments(repository.documents())
+            _state.update { it.copy(loading = false, name = firstName(name), plan = plan, documents = documents) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _state.update { it.copy(loading = false, notice = Notice(HomeTexts.LOAD_FAILED, true)) }
+        }
+    }
+
+    /** Downloads the file, opens it on the phone and, once opened, marks it as seen. */
+    suspend fun open(document: PatientDocument) {
+        val repository = repository ?: return
+        if (_state.value.opening != null) return
+        _state.update { it.copy(opening = document.id, notice = null) }
+        try {
+            val bytes = repository.download(document.storagePath)
+            val opened = viewer.open(documentFileName(document), documentMimeType(document.storagePath), bytes)
+            if (!opened) {
+                _state.update { it.copy(opening = null, notice = Notice(HomeTexts.NO_VIEWER, true)) }
+                return
+            }
+            if (documentBadge(document) != null) {
+                val at = now()
+                repository.markSeen(document.id, at)
+                _state.update { state ->
+                    state.copy(documents = state.documents.map { if (it.id == document.id) it.copy(seenAt = at) else it })
+                }
+            }
+            _state.update { it.copy(opening = null) }
+        } catch (e: CancellationException) {
+            _state.update { it.copy(opening = null) }
+            throw e
+        } catch (e: Exception) {
+            _state.update { it.copy(opening = null, notice = Notice(HomeTexts.OPEN_FAILED, true)) }
+        }
+    }
+
+    /** On sign out: forget her data and wipe the files opened on the phone. */
+    fun reset() {
+        viewer.clear()
+        _state.value = HomeUiState()
+    }
+}
+
+/** Patient app voice: warm and clear. No health data and no advice. */
+object HomeTexts {
+    const val LOAD_FAILED = "Não conseguimos carregar os teus dados. Verifica a internet e tenta outra vez."
+    const val OPEN_FAILED = "Não conseguimos abrir este documento. Verifica a internet e tenta outra vez."
+    const val NO_VIEWER = "O telemóvel não tem uma app para abrir este tipo de documento."
+    const val PLAN_TITLE = "O teu plano"
+    const val NOTE_TITLE = "Nota da tua nutricionista"
+    const val PLAN_FOOTER = "O teu plano foi feito pela tua nutricionista, só para ti."
+    const val WAITING_TITLE = "À espera do teu novo plano"
+    const val WAITING_TEXT = "A tua nutricionista está a preparar o teu plano. Assim que estiver pronto, aparece aqui."
+    const val DOCUMENTS_TITLE = "Da tua nutricionista para ti"
+    const val DOCUMENTS_SUBTITLE = "Documentos e ferramentas de apoio."
+    const val NO_DOCUMENTS = "Ainda não tens documentos. Quando a tua nutricionista te der um, aparece aqui."
+    const val COMING_SOON = "Está quase pronto. Esta parte da app chega numa das próximas versões."
+}
