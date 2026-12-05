@@ -83,11 +83,13 @@ fun statusText(status: ServerStatus): String = when (status) {
     ServerStatus.Unreachable -> "Sem ligação ao servidor"
 }
 
-/** The patient app: sign-in (INU-15), home, plan and documents (INU-16), and the weekly feedback (INU-17). */
+/** The patient app: sign-in (INU-15), consent on first access (INU-22), home, plan and documents (INU-16), and the weekly feedback (INU-17). */
 @Composable
 fun App(platform: PlatformServices) {
     val client = remember { buildServerConfig?.let { supabaseClient(it) } }
-    val controller = remember { AuthController(client?.let { SupabasePatientAuth(it) }, platform.lock, platform.flags) }
+    val privacyRepository = remember { client?.let { SupabasePrivacy(it) } }
+    val controller = remember { AuthController(client?.let { SupabasePatientAuth(it) }, platform.lock, platform.flags, privacyRepository) }
+    val privacy = remember { PrivacyController(privacyRepository) }
     val today = { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     val feedback = remember { FeedbackController(client?.let { SupabaseFeedback(it) }, today) }
     val home = remember { HomeController(client?.let { SupabaseHome(it) }, platform.documents, platform.reminders, today) }
@@ -104,6 +106,7 @@ fun App(platform: PlatformServices) {
         } else {
             home.reset()
             evolution.reset()
+            privacy.reset()
         }
     }
     LaunchedEffect(Unit) {
@@ -128,7 +131,8 @@ fun App(platform: PlatformServices) {
             Screen.RecoveryCode -> RecoveryCodeScreen(state, act = ::act)
             is Screen.NewPassword -> NewPasswordScreen(state, screen.firstAccess, act = ::act)
             Screen.Locked -> LockedScreen(state, act = ::act)
-            Screen.Home -> MainScreen(home, feedback, evolution, today()) { act { signOut() } }
+            Screen.Consent -> ConsentScreen(state, onConsent = { agreed -> act { giveConsent(agreed) } }, onSignOut = { act { signOut() } })
+            Screen.Home -> MainScreen(home, feedback, evolution, privacy, today()) { act { signOut() } }
         }
     }
 }

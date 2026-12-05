@@ -15,6 +15,8 @@ sealed interface Screen {
     data class NewPassword(val firstAccess: Boolean) : Screen
     /** A session is kept: Face ID, fingerprint or the phone code before anything else. */
     data object Locked : Screen
+    /** Signed in, but no consent in the app to the current text yet: nothing else opens until she gives it (INU-22). */
+    data object Consent : Screen
     /** Signed in. The real home screen comes in INU-16. */
     data object Home : Screen
 }
@@ -66,6 +68,8 @@ interface DeviceLock {
 interface FlagStore {
     /** True between a valid code and the chosen password: an abandoned flow must not stay signed in. */
     var passwordPending: Boolean
+    /** The consent text version she accepted in the app, so an offline open doesn't stop her (INU-22). Wiped on sign out. */
+    var consentedVersion: String?
 }
 
 class PlatformServices(val lock: DeviceLock, val flags: FlagStore, val documents: DocumentViewer, val reminders: Reminders)

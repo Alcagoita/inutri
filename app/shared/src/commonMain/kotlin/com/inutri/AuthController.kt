@@ -15,6 +15,8 @@ class AuthController(
     private val auth: PatientAuth?,
     private val lock: DeviceLock,
     private val flags: FlagStore,
+    /** Consent on first access (INU-22); null when this build has no server. */
+    private val privacy: PrivacyRepository? = null,
 ) {
     private val _state = MutableStateFlow(AuthUiState())
     val state: StateFlow<AuthUiState> = _state.asStateFlow()
@@ -118,6 +120,21 @@ class AuthController(
         show(Screen.Login)
     }
 
+    /** "Continuar" on the consent screen: records her consent in the app, then opens the app. */
+    suspend fun giveConsent(agreed: Boolean) {
+        val privacy = privacy ?: return show(Screen.Home)
+        if (!agreed) return problem(PrivacyTexts.MUST_AGREE)
+        busy {
+            try {
+                privacy.giveAppConsent(CONSENT_VERSION)
+            } catch (e: PrivacyException) {
+                return@busy problem(PrivacyTexts.CONSENT_FAILED)
+            }
+            flags.consentedVersion = CONSENT_VERSION
+            show(Screen.Home)
+        }
+    }
+
     suspend fun signOut() {
         endSession()
         show(Screen.Login, Notice(Texts.SIGNED_OUT, problem = false))
@@ -126,7 +143,7 @@ class AuthController(
     /** Lets in only an active patient; anyone else is signed out with a message. */
     private suspend fun enter(account: AccountState) {
         when (account) {
-            AccountState.Active -> show(Screen.Home)
+            AccountState.Active -> show(if (needsConsent()) Screen.Consent else Screen.Home)
             AccountState.Deactivated -> {
                 endSession()
                 show(Screen.Login, Notice(Texts.DEACTIVATED, problem = true))
@@ -135,6 +152,21 @@ class AuthController(
                 endSession()
                 show(Screen.Login, Notice(Texts.NOT_A_PATIENT, problem = true))
             }
+        }
+    }
+
+    /**
+     * No app use without her consent in the app to the current text (docs/modelo-de-dados.md, consents).
+     * Offline, the phone remembers the version she accepted, so she can still open the app.
+     */
+    private suspend fun needsConsent(): Boolean {
+        val privacy = privacy ?: return false
+        return try {
+            val given = privacy.hasAppConsent(CONSENT_VERSION)
+            flags.consentedVersion = if (given) CONSENT_VERSION else null
+            !given
+        } catch (e: PrivacyException) {
+            flags.consentedVersion != CONSENT_VERSION
         }
     }
 
@@ -151,6 +183,7 @@ class AuthController(
 
     private suspend fun endSession() {
         flags.passwordPending = false
+        flags.consentedVersion = null
         try {
             auth?.signOut()
         } catch (e: CancellationException) {

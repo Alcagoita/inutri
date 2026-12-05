@@ -59,8 +59,13 @@ class PrefsFlagStore(context: Context) : FlagStore {
         get() = prefs.getBoolean(PASSWORD_PENDING, false)
         set(value) = prefs.edit().putBoolean(PASSWORD_PENDING, value).apply()
 
+    override var consentedVersion: String?
+        get() = prefs.getString(CONSENTED_VERSION, null)
+        set(value) = prefs.edit().putString(CONSENTED_VERSION, value).apply()
+
     private companion object {
         const val PASSWORD_PENDING = "password_pending"
+        const val CONSENTED_VERSION = "consented_version"
     }
 }
 
