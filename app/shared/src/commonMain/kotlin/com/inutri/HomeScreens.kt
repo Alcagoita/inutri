@@ -43,12 +43,21 @@ import kotlinx.datetime.LocalDate
 
 /** Signed in: the five tabs (INU-16). The weekly feedback (INU-17) opens over them. */
 @Composable
-fun MainScreen(home: HomeController, feedback: FeedbackController, evolution: EvolutionController, today: LocalDate, onSignOut: () -> Unit) {
+fun MainScreen(
+    home: HomeController,
+    feedback: FeedbackController,
+    evolution: EvolutionController,
+    privacy: PrivacyController,
+    today: LocalDate,
+    onSignOut: () -> Unit,
+) {
     val state by home.state.collectAsState()
     val evolutionState by evolution.state.collectAsState()
     val scope = rememberCoroutineScope()
     var inFeedback by rememberSaveable { mutableStateOf(false) }
+    var inPrivacy by rememberSaveable { mutableStateOf(false) }
     if (inFeedback) return FeedbackScreen(feedback, onBack = { inFeedback = false })
+    if (inPrivacy) return PrivacyScreen(privacy, onBack = { inPrivacy = false })
     fun openFeedback(page: FeedbackPage) {
         inFeedback = true
         scope.launch { feedback.open(page) }
@@ -62,7 +71,7 @@ fun MainScreen(home: HomeController, feedback: FeedbackController, evolution: Ev
             TabPage {
                 NoticeBox(state.notice)
                 when (state.tab) {
-                    Tab.Home -> HomeTab(state, today, ::openFeedback, { on -> scope.launch { home.setReminders(on) } }, onSignOut)
+                    Tab.Home -> HomeTab(state, today, ::openFeedback, { on -> scope.launch { home.setReminders(on) } }, { inPrivacy = true }, onSignOut)
                     Tab.Plan -> PlanTab(state, today)
                     Tab.Documents -> DocumentsTab(state) { scope.launch { home.open(it) } }
                     Tab.Evolution -> EvolutionTab(evolutionState, state.plan?.start, today, evolution) { scope.launch { evolution.send() } }
@@ -163,6 +172,7 @@ private fun ColumnScope.HomeTab(
     today: LocalDate,
     openFeedback: (FeedbackPage) -> Unit,
     setReminders: (Boolean) -> Unit,
+    openPrivacy: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     val body = LocalBody.current
@@ -182,6 +192,9 @@ private fun ColumnScope.HomeTab(
     if (state.onGlp1 && state.plan?.medicationWeekday != null) {
         ReminderSwitch(state.remindersOn, setReminders)
     }
+    // Settings (INU-22): the privacy policy and the requests about her data.
+    BasicText(PrivacyTexts.SETTINGS_TITLE, Modifier.semantics { heading() }, body.copy(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Brand.Rind))
+    LinkCard(PrivacyTexts.PRIVACY_LINK, PrivacyTexts.PRIVACY_LINK_SUBTITLE, openPrivacy)
     LinkButton("Sair", onSignOut)
 }
 

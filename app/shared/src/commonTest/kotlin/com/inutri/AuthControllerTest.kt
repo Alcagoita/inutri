@@ -42,6 +42,7 @@ private class FakeLock(var result: UnlockResult = UnlockResult.Unlocked) : Devic
 
 private class FakeFlags : FlagStore {
     override var passwordPending = false
+    override var consentedVersion: String? = null
 }
 
 class AuthControllerTest {

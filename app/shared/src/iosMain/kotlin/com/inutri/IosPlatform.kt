@@ -53,8 +53,13 @@ class DefaultsFlagStore : FlagStore {
         get() = defaults.boolForKey(PASSWORD_PENDING)
         set(value) = defaults.setBool(value, PASSWORD_PENDING)
 
+    override var consentedVersion: String?
+        get() = defaults.stringForKey(CONSENTED_VERSION)
+        set(value) = if (value == null) defaults.removeObjectForKey(CONSENTED_VERSION) else defaults.setObject(value, CONSENTED_VERSION)
+
     private companion object {
         const val PASSWORD_PENDING = "inutri_password_pending"
+        const val CONSENTED_VERSION = "inutri_consented_version"
     }
 }
 
