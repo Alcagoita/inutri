@@ -43,8 +43,9 @@ interface DocumentViewer {
 
 data class HomeProfile(val name: String?, val onGlp1: Boolean)
 
+/** The four tabs (INU-70, INU-75): Nutrição is what the professional gives, Hábitos what she does, Progresso the results. */
 enum class Tab(val label: String) {
-    Home("Início"), Plan("Plano"), Shopping("Compras"), Evolution("Evolução"), Documents("Documentos"),
+    Home("Início"), Nutrition("Nutrição"), Progress("Progresso"), Habits("Hábitos"),
 }
 
 data class HomeUiState(
@@ -62,7 +63,10 @@ data class HomeUiState(
     /** The document being downloaded, to show "A abrir…". */
     val opening: String? = null,
     val notice: Notice? = null,
-)
+) {
+    /** Recipes and support documents for Nutrição, tools for Hábitos. */
+    val shelves: DocumentShelves get() = documentShelves(documents)
+}
 
 /** Home, plan and documents (INU-16). [repository] is null when this build has no server. */
 class HomeController(
@@ -152,6 +156,9 @@ class HomeController(
     }
 }
 
+/** Hábitos shows the warm empty message when she has nothing she is keeping and no tools. */
+fun habitsEmpty(keeping: List<KeepingRow>, tools: List<PatientDocument>): Boolean = keeping.isEmpty() && tools.isEmpty()
+
 /** Patient app voice: warm and clear. No health data and no advice. */
 object HomeTexts {
     const val LOAD_FAILED = "Não conseguimos carregar os teus dados. Verifica a internet e tenta outra vez."
@@ -162,8 +169,15 @@ object HomeTexts {
     const val PLAN_FOOTER = "O teu plano foi feito pela tua nutricionista, só para ti."
     const val WAITING_TITLE = "À espera do teu novo plano"
     const val WAITING_TEXT = "A tua nutricionista está a preparar o teu plano. Assim que estiver pronto, aparece aqui."
-    const val DOCUMENTS_TITLE = "Da tua nutricionista para ti"
-    const val DOCUMENTS_SUBTITLE = "Documentos e ferramentas de apoio."
-    const val NO_DOCUMENTS = "Ainda não tens documentos. Quando a tua nutricionista te der um, aparece aqui."
-    const val COMING_SOON = "Está quase pronto. Esta parte da app chega numa das próximas versões."
+    const val NUTRITION_SUBTITLE = "O que a tua nutricionista preparou para ti."
+    const val FULL_PLAN = "Ver o plano completo"
+    const val NUTRITION_BACK = "‹ Nutrição"
+    const val RECIPES_TITLE = "Receitas"
+    const val DOCUMENTS_TITLE = "Documentos de apoio"
+    const val HABITS_SUBTITLE = "O que fazes no dia a dia, ao teu ritmo."
+    const val KEEPING_TITLE = "O que estás a manter"
+    const val KEEPING_SUBTITLE = "Do teu feedback semanal"
+    const val TOOLS_TITLE = "Ferramentas"
+    const val NO_HABITS = "Quando a tua nutricionista te der uma ferramenta, aparece aqui. " +
+        "Depois do teu primeiro feedback semanal, também vês aqui o que estás a manter."
 }

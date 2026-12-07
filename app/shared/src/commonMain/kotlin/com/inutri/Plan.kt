@@ -80,6 +80,9 @@ fun longDayLabel(day: LocalDate): String = "${weekdays[day.dayOfWeek.ordinal]}, 
 /** 0 = Monday … 6 = Sunday, as plans.medication_weekday. */
 fun weekdayIndex(day: LocalDate): Int = day.dayOfWeek.ordinal - DayOfWeek.MONDAY.ordinal
 
+/** "Iogurte natural, flocos de aveia": the foods of a meal, for the Nutrição summary. No quantities. */
+fun mealSummary(meal: PlanMeal): String = meal.items.joinToString(", ") { it.food }
+
 /** "Olá, Ana": only the first name. */
 fun firstName(name: String?): String? = name?.trim()?.split(Regex("\\s+"))?.firstOrNull()?.ifEmpty { null }
 
@@ -96,7 +99,35 @@ data class PatientDocument(
     val seenAt: Instant?,
     /** Set when the professional replaced the file. */
     val updatedAt: Instant?,
+    /** library_documents.category: where the app shows it (INU-70, INU-72). */
+    val category: DocumentCategory = DocumentCategory.Document,
 )
+
+/** library_documents.category: recipes in Nutrição, tools in Hábitos, the rest with the support documents. */
+enum class DocumentCategory(val value: String) {
+    Document("document"), Recipe("recipe"), Tool("tool");
+
+    companion object {
+        /** An unknown or missing value is a support document, the database default. */
+        fun of(value: String?): DocumentCategory = entries.firstOrNull { it.value == value } ?: Document
+    }
+}
+
+/** Her documents split by category, each list newest first with "Novo" and "Atualizado" on top. */
+data class DocumentShelves(
+    val recipes: List<PatientDocument>,
+    val documents: List<PatientDocument>,
+    val tools: List<PatientDocument>,
+)
+
+fun documentShelves(all: List<PatientDocument>): DocumentShelves {
+    val sorted = sortDocuments(all)
+    return DocumentShelves(
+        recipes = sorted.filter { it.category == DocumentCategory.Recipe },
+        documents = sorted.filter { it.category == DocumentCategory.Document },
+        tools = sorted.filter { it.category == DocumentCategory.Tool },
+    )
+}
 
 enum class DocumentBadge(val label: String) { New("Novo"), Updated("Atualizado") }
 
