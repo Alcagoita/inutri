@@ -4,6 +4,18 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 7 de dezembro de 2026 — as necessidades vêm antes do plano (INU-85)
+
+- **Decisão:** o cálculo das necessidades nutricionais vem **antes** do plano. A nutricionista vê primeiro as necessidades e depois constrói o plano, comparando as somas com as metas.
+  1. **Separadores da página da paciente:** Resumo e evolução · **Necessidades** · Plano · Documentos · Ficha clínica (privada).
+  2. **No topo da folha do plano**, antes das refeições, aparece o **último cálculo guardado**: data, peso, IMC com a classificação, peso ideal, peso ajustado (quando é usado), energia, proteína, hidratos de carbono e gordura (g e %) e necessidades hídricas. Pode recolher-se.
+  3. **Comparação:** junto às somas do dia do plano aparecem a meta e a diferença para a energia e os macronutrientes (por exemplo «1650 kcal · meta 1700 · faltam 50»), atualizadas ao editar. Sem vermelho: tons da marca.
+  4. Sem cálculo guardado, a folha diz «Ainda não há cálculo das necessidades», com ligação ao separador.
+  5. Só no website e só para a nutricionista: nunca no plano da paciente, na app nem no PDF.
+- **Quem:** Inês Nascimento.
+- **Porquê:** a nutricionista calcula as necessidades para construir o plano a partir delas. Ver as metas na folha do plano, ao lado das somas, evita mudar de separador e copiar números.
+- **Tarefas:** INU-85 (website, separadores e topo da folha do plano; sem migração).
+
 ## 4 de dezembro de 2026 — separador de necessidades nutricionais na página da paciente (INU-76)
 
 - **Decisão:** a página da paciente, no website, ganha o separador **"Necessidades"**, com os cálculos das necessidades nutricionais. É só para a nutricionista e **nunca aparece na app**. São valores de referência: a nutricionista ajusta tudo à mão, e o plano continua a ser feito à mão.
