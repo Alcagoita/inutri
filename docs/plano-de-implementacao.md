@@ -39,6 +39,8 @@ Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu
 
 **Separadores da app (INU-70, 04/12/2026).** A maqueta ([INU-71](https://olegarioncnascimento.atlassian.net/browse/INU-71)) e o modelo de dados da categoria dos documentos ([INU-72](https://olegarioncnascimento.atlassian.net/browse/INU-72)) não dependem de nada além da decisão e podem começar já. A migração ([INU-73](https://olegarioncnascimento.atlassian.net/browse/INU-73)) vem depois da INU-72. O website ([INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74)) entra na fase 6, depois da INU-12 e da INU-73. A app ([INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75)) entra na fase 7, depois das INU-16, INU-18, INU-19, INU-71 e INU-73.
 
+**Consultas e objetivos (INU-89, 07/12/2026).** A decisão e o modelo de dados ([INU-89](https://olegarioncnascimento.atlassian.net/browse/INU-89)) não dependem de nada. A migração ([INU-90](https://olegarioncnascimento.atlassian.net/browse/INU-90)) vem depois da INU-89. O website ([INU-91](https://olegarioncnascimento.atlassian.net/browse/INU-91), separador "Consultas") entra na fase 6, depois da INU-11 e da INU-90. A app ([INU-92](https://olegarioncnascimento.atlassian.net/browse/INU-92), "Os teus objetivos" no separador Hábitos) entra na fase 7, depois da INU-75 e da INU-90.
+
 **Caminho crítico** (a sequência mais longa, que define o tempo total): INU-23 → INU-5 → INU-6 → INU-7 → INU-8 → INU-10 → INU-16 → INU-20 → INU-25. Atrasar uma destas atrasa tudo; as outras têm folga.
 
 ## Dependências
@@ -89,6 +91,11 @@ flowchart LR
   19 --> 75
   71[INU-71 Maqueta: separadores] --> 75
   73 --> 75
+  89[INU-89 Consultas: modelo] --> 90[INU-90 Consultas: migração]
+  11 --> 91[INU-91 Website: Consultas]
+  90 --> 91
+  75 --> 92[INU-92 App: objetivos]
+  90 --> 92
 ```
 
 ## Duas pessoas, duas linhas
