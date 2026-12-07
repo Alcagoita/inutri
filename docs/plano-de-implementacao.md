@@ -39,6 +39,8 @@ Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu
 
 **Separadores da app (INU-70, 04/12/2026).** A maqueta ([INU-71](https://olegarioncnascimento.atlassian.net/browse/INU-71)) e o modelo de dados da categoria dos documentos ([INU-72](https://olegarioncnascimento.atlassian.net/browse/INU-72)) não dependem de nada além da decisão e podem começar já. A migração ([INU-73](https://olegarioncnascimento.atlassian.net/browse/INU-73)) vem depois da INU-72. O website ([INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74)) entra na fase 6, depois da INU-12 e da INU-73. A app ([INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75)) entra na fase 7, depois das INU-16, INU-18, INU-19, INU-71 e INU-73.
 
+**Cálculos antes do plano, peso inicial e peso objetivo (INU-86, 07/12/2026).** O website ([INU-85](https://olegarioncnascimento.atlassian.net/browse/INU-85): separador "Cálculos" e metas no topo da folha do plano) só usa dados que já existem e entra na fase 6, depois da INU-78 e da INU-10. A migração ([INU-87](https://olegarioncnascimento.atlassian.net/browse/INU-87): peso inicial e peso objetivo na ficha clínica) vem depois da INU-86. O website ([INU-88](https://olegarioncnascimento.atlassian.net/browse/INU-88): os dois pesos e a janela do peso ideal e ajustado na ficha clínica) vem depois das INU-87, INU-11 e INU-78.
+
 **Caminho crítico** (a sequência mais longa, que define o tempo total): INU-23 → INU-5 → INU-6 → INU-7 → INU-8 → INU-10 → INU-16 → INU-20 → INU-25. Atrasar uma destas atrasa tudo; as outras têm folga.
 
 ## Dependências
@@ -88,6 +90,12 @@ flowchart LR
   18 --> 75
   19 --> 75
   71[INU-71 Maqueta: separadores] --> 75
+  78[INU-78 Website: necessidades] --> 85[INU-85 Website: cálculos e metas]
+  10 --> 85
+  86[INU-86 Cálculos: modelo] --> 87[INU-87 Pesos: migração]
+  87 --> 88[INU-88 Website: pesos na ficha]
+  11 --> 88
+  78 --> 88
   73 --> 75
 ```
 

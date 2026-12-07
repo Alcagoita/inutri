@@ -4,6 +4,18 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 7 de dezembro de 2026 — "Cálculos" antes do plano, metas no topo da folha do plano, peso inicial e peso objetivo na ficha clínica (INU-86)
+
+- **Decisão:**
+  1. **Ordem da página da paciente no website:** Resumo e evolução · Ficha clínica (privada) · Cálculos · Plano · Documentos. A nutricionista trabalha por esta ordem.
+  2. **"Necessidades" passa a chamar-se "Cálculos"**, em todo o website, com cada cálculo na sua janela: IMC, peso ideal, peso ajustado, energia, macronutrientes, água. As fórmulas, os dados de partida e o histórico ficam como na INU-76.
+  3. **Topo da folha do plano:** só as **metas para aquele plano**, do último cálculo guardado (energia e macronutrientes), e as somas do dia do plano, com a diferença para cada meta. **Nunca o IMC nem os pesos** (ideal, ajustado, inicial ou objetivo). Só no website e só para a nutricionista: nunca no plano da paciente, na app nem no PDF.
+  4. **Ficha clínica:** **peso inicial** e **peso objetivo** para preencher (opcionais), e uma janela com o cálculo do **peso ideal** (IMC 22, com o intervalo saudável) e do **peso ajustado** (25 %, usado com IMC ≥ 30), com as fórmulas da INU-76, a partir da altura e do peso inicial, para ajudar a escolher o peso objetivo. O peso objetivo aparece também no Resumo e evolução, ao lado do peso atual.
+  5. **Micronutrientes: sem metas por agora.** O topo da folha do plano mostra só as **somas do dia** dos micronutrientes que a base de alimentos já guarda (fibra, açúcares, gordura saturada, cálcio), sem meta nem diferença. Nada muda no modelo de dados por causa deste ponto. Metas de micronutrientes, se vierem a ser precisas, são uma decisão nova.
+- **Quem:** Inês Nascimento.
+- **Porquê:** o website segue a ordem da consulta: recolher os dados, calcular, construir o plano. No topo do plano interessa o que o plano tem de cumprir, não o diagnóstico. O peso objetivo fica na ficha clínica privada porque é escolhido pela nutricionista na primeira consulta, com a ajuda do peso ideal e do peso ajustado. As metas de micronutrientes ficam de fora por agora: as somas do dia chegam para a nutricionista ver o plano.
+- **Muda:** o separador "Necessidades" (INU-78) muda de nome e de lugar, sem mudar as fórmulas. Tarefas: INU-86 (esta decisão e o modelo de dados), INU-85 (website: separador Cálculos e metas no topo da folha do plano), INU-87 (base de dados: peso inicial e peso objetivo, migração no `inutri-web`), INU-88 (website: peso inicial, peso objetivo e janela do peso ideal e ajustado na ficha clínica).
+
 ## 4 de dezembro de 2026 — separador de necessidades nutricionais na página da paciente (INU-76)
 
 - **Decisão:** a página da paciente, no website, ganha o separador **"Necessidades"**, com os cálculos das necessidades nutricionais. É só para a nutricionista e **nunca aparece na app**. São valores de referência: a nutricionista ajusta tudo à mão, e o plano continua a ser feito à mão.
