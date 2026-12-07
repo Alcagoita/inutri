@@ -20,6 +20,7 @@ Ecrãs de referência para as tarefas da primeira versão (INU-5 a INU-28). Most
 | Base de alimentos e códigos de barras | `Site-Alimentos.dc.html` | INU-9, INU-27 |
 | Ficha clínica (privada) | `Site-Ficha.dc.html` | INU-11 |
 | Reports da app | `Site-Reports.dc.html` | INU-14, INU-27 |
+| PDF do plano ("Plano alimentar": capa, "O teu dia", nota; as páginas fixas são documentos de apoio) | `Plano-PDF.pptx` | INU-83 |
 
 ### App da paciente
 | Ecrã | Ficheiro | Tarefas |

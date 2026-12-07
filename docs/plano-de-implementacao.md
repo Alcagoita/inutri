@@ -32,12 +32,14 @@ Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu
 | **3. Entrar** | [INU-6](https://olegarioncnascimento.atlassian.net/browse/INU-6) login da nutricionista · [INU-15](https://olegarioncnascimento.atlassian.net/browse/INU-15) login da paciente · [INU-9](https://olegarioncnascimento.atlassian.net/browse/INU-9) base de alimentos · [INU-28](https://olegarioncnascimento.atlassian.net/browse/INU-28) Sentry | As duas pessoas entram; a base de alimentos existe |
 | **4. Pacientes** | [INU-7](https://olegarioncnascimento.atlassian.net/browse/INU-7) lista, criar paciente e convite · [INU-17](https://olegarioncnascimento.atlassian.net/browse/INU-17) feedback semanal na app · [INU-22](https://olegarioncnascimento.atlassian.net/browse/INU-22) consentimento · [INU-27](https://olegarioncnascimento.atlassian.net/browse/INU-27) ligar códigos de barras | A nutricionista cria pacientes e, se quiser, convida-as para a app (INU-48); a paciente dá consentimento e envia feedback |
 | **5. Página da paciente** | [INU-8](https://olegarioncnascimento.atlassian.net/browse/INU-8) página com separadores | A nutricionista abre cada paciente |
-| **6. Trabalho da nutricionista** | [INU-10](https://olegarioncnascimento.atlassian.net/browse/INU-10) folha do plano · [INU-11](https://olegarioncnascimento.atlassian.net/browse/INU-11) ficha clínica · [INU-12](https://olegarioncnascimento.atlassian.net/browse/INU-12) documentos · [INU-13](https://olegarioncnascimento.atlassian.net/browse/INU-13) medições e doses · [INU-14](https://olegarioncnascimento.atlassian.net/browse/INU-14) reports · [INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74) categoria dos documentos (documento, receita, ferramenta) | O website está completo |
-| **7. App da paciente** | [INU-16](https://olegarioncnascimento.atlassian.net/browse/INU-16) início, plano e documentos · [INU-18](https://olegarioncnascimento.atlassian.net/browse/INU-18) evolução e medições · [INU-19](https://olegarioncnascimento.atlassian.net/browse/INU-19) lembrete da toma · [INU-26](https://olegarioncnascimento.atlassian.net/browse/INU-26) lembrete do feedback · [INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75) separadores Início, Nutrição, Progresso e Hábitos | A paciente vê o plano, as receitas, as ferramentas e o progresso, e recebe lembretes |
+| **6. Trabalho da nutricionista** | [INU-10](https://olegarioncnascimento.atlassian.net/browse/INU-10) folha do plano · [INU-11](https://olegarioncnascimento.atlassian.net/browse/INU-11) ficha clínica · [INU-12](https://olegarioncnascimento.atlassian.net/browse/INU-12) documentos · [INU-13](https://olegarioncnascimento.atlassian.net/browse/INU-13) medições e doses · [INU-14](https://olegarioncnascimento.atlassian.net/browse/INU-14) reports · [INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74) categoria dos documentos (documento, receita, ferramenta) · [INU-82](https://olegarioncnascimento.atlassian.net/browse/INU-82) plano da paciente · [INU-83](https://olegarioncnascimento.atlassian.net/browse/INU-83) PDF do plano | O website está completo |
+| **7. App da paciente** | [INU-16](https://olegarioncnascimento.atlassian.net/browse/INU-16) início, plano e documentos · [INU-18](https://olegarioncnascimento.atlassian.net/browse/INU-18) evolução e medições · [INU-19](https://olegarioncnascimento.atlassian.net/browse/INU-19) lembrete da toma · [INU-26](https://olegarioncnascimento.atlassian.net/browse/INU-26) lembrete do feedback · [INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75) separadores Início, Nutrição, Progresso e Hábitos · [INU-84](https://olegarioncnascimento.atlassian.net/browse/INU-84) plano da paciente na app | A paciente vê o plano, as receitas, as ferramentas e o progresso, e recebe lembretes |
 | **8. Compras** | [INU-20](https://olegarioncnascimento.atlassian.net/browse/INU-20) guia de compras | Guia por supermercado |
 | **9. Fecho** | [INU-21](https://olegarioncnascimento.atlassian.net/browse/INU-21) código de barras · [INU-25](https://olegarioncnascimento.atlassian.net/browse/INU-25) leitura sem internet | A app completa da primeira versão |
 
 **Separadores da app (INU-70, 04/12/2026).** A maqueta ([INU-71](https://olegarioncnascimento.atlassian.net/browse/INU-71)) e o modelo de dados da categoria dos documentos ([INU-72](https://olegarioncnascimento.atlassian.net/browse/INU-72)) não dependem de nada além da decisão e podem começar já. A migração ([INU-73](https://olegarioncnascimento.atlassian.net/browse/INU-73)) vem depois da INU-72. O website ([INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74)) entra na fase 6, depois da INU-12 e da INU-73. A app ([INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75)) entra na fase 7, depois das INU-16, INU-18, INU-19, INU-71 e INU-73.
+
+**Plano da paciente (INU-79, 07/12/2026).** O modelo de dados ([INU-80](https://olegarioncnascimento.atlassian.net/browse/INU-80)) começa depois desta decisão; a migração ([INU-81](https://olegarioncnascimento.atlassian.net/browse/INU-81)) vem depois da INU-80. O website ([INU-82](https://olegarioncnascimento.atlassian.net/browse/INU-82), janela "Plano da paciente") entra na fase 6, depois da INU-10 e da INU-81; o PDF com o design do modelo ([INU-83](https://olegarioncnascimento.atlassian.net/browse/INU-83)) vem depois da INU-82 e da INU-52. A app ([INU-84](https://olegarioncnascimento.atlassian.net/browse/INU-84)) entra na fase 7, depois da INU-16 e da INU-81, e fica no separador Nutrição se a INU-75 já tiver entrado.
 
 **Caminho crítico** (a sequência mais longa, que define o tempo total): INU-23 → INU-5 → INU-6 → INU-7 → INU-8 → INU-10 → INU-16 → INU-20 → INU-25. Atrasar uma destas atrasa tudo; as outras têm folga.
 
@@ -89,6 +91,14 @@ flowchart LR
   19 --> 75
   71[INU-71 Maqueta: separadores] --> 75
   73 --> 75
+  79[INU-79 Plano da paciente: decisão] --> 80[INU-80 Plano da paciente: modelo]
+  80 --> 81[INU-81 Plano da paciente: migração]
+  10 --> 82[INU-82 Website: plano da paciente]
+  81 --> 82
+  82 --> 83[INU-83 Website: PDF do plano]
+  52[INU-52 Imprimir / PDF] --> 83
+  16 --> 84[INU-84 App: plano da paciente]
+  81 --> 84
 ```
 
 ## Duas pessoas, duas linhas

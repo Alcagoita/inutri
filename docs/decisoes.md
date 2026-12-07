@@ -4,6 +4,25 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 7 de dezembro de 2026 — plano da paciente editável ao lado dos cálculos, na app e no PDF (INU-79)
+
+- **Decisão:**
+  1. **Duas partes na folha do plano (website):**
+     - **Cálculos, só da nutricionista:** os alimentos, as gramas e as somas, como hoje (INU-10).
+     - **Plano da paciente:** numa janela ao lado dos cálculos, preenchida a partir deles e **editável**. A nutricionista pode, por exemplo, calcular com "100 g de peito de frango" e escrever para a paciente "100 g de carne, peixe ou 2 ovos".
+  2. **O que a paciente vê é sempre o plano da paciente**, nunca os cálculos: na app e no PDF.
+  3. **Quantidade antes do alimento:** "100 g de peito de frango", e não "peito de frango 100 g".
+  4. **Hora de cada refeição** no plano da paciente (por exemplo 8h, 10h30).
+  5. **Valores nutricionais:** nunca por alimento para a paciente. **Por refeição** podem aparecer, e a nutricionista pode retirá-los em cada refeição (aparecem por omissão). Quando aparecem e vêm da Tabela do INSA, levam a linha da fonte (INU-38).
+  6. **Atualizar a partir dos cálculos:** enquanto a nutricionista não mexe no texto de uma refeição, ele acompanha os cálculos. Depois de editado, os cálculos não o apagam; há um botão "Atualizar a partir dos cálculos" por refeição.
+  7. **Design do PDF:** o do modelo "Plano alimentar" ([mockup/Plano-PDF.pptx](mockup/Plano-PDF.pptx)): paleta melancia, capa com os dados da paciente e a mensagem, "O teu dia" com as refeições por hora, assinatura e contactos no rodapé. O PDF leva a capa, "O teu dia" e a nota da nutricionista. As páginas fixas do modelo (equivalências, gordura, água, fibra, recomendações) ficam como documentos de apoio na biblioteca (INU-61).
+  8. **Contactos da nutricionista no PDF:** cédula profissional, telefone e email, guardados no perfil da nutricionista.
+  9. **Continua a valer:** só a nutricionista cria e altera o plano; cada plano é feito à mão; nada é gerado ou sugerido automaticamente (o texto de partida é só a cópia dos cálculos que ela fez).
+- **Quem:** Inês Nascimento.
+- **Porquê:** os cálculos precisam de alimentos concretos, mas a paciente precisa de liberdade e de um texto claro. Mostrar valores por alimento convida a contar calorias, o que vai contra a marca.
+- **A confirmar depois:** o guia de compras (INU-20) continua a usar os alimentos dos cálculos.
+- **Tarefas:** INU-79 (esta decisão e o modelo do PDF), INU-80 (modelo de dados), INU-81 (base de dados, migração no `inutri-web`), INU-82 (website, janela "Plano da paciente"), INU-83 (website, PDF com o design do modelo), INU-84 (app, o plano mostra o plano da paciente).
+
 ## 4 de dezembro de 2026 — separador de necessidades nutricionais na página da paciente (INU-76)
 
 - **Decisão:** a página da paciente, no website, ganha o separador **"Necessidades"**, com os cálculos das necessidades nutricionais. É só para a nutricionista e **nunca aparece na app**. São valores de referência: a nutricionista ajusta tudo à mão, e o plano continua a ser feito à mão.
