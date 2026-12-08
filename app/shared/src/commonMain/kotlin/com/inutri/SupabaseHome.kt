@@ -55,6 +55,11 @@ class SupabaseHome(private val client: SupabaseClient) : HomeRepository {
         jsonRows(client.from("patient_documents").select(columns).data).mapNotNull(::patientDocumentOf)
     }
 
+    override suspend fun goals(): List<ConsultGoal> = call {
+        val columns = Columns.list("consult_date", "text", "position", "review", "reviewed_on")
+        jsonRows(client.from("consult_goals").select(columns).data).mapNotNull(::consultGoalOf)
+    }
+
     override suspend fun download(storagePath: String): ByteArray = call {
         client.storage.from(DOCUMENTS_BUCKET).downloadAuthenticated(storagePath)
     }

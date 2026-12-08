@@ -323,6 +323,7 @@ private fun HabitsTab(state: HomeUiState, feedback: FeedbackUiState, openKeeping
         Small(HomeTexts.HABITS_SUBTITLE)
     }
     if (state.loading) return Small("A carregar…")
+    GoalsSection(state.goals)
     val keeping = feedback.keeping + feedback.choices
     val tools = state.shelves.tools
     if (habitsEmpty(keeping, tools)) {
@@ -349,6 +350,40 @@ private fun HabitsTab(state: HomeUiState, feedback: FeedbackUiState, openKeeping
         }
     }
     DocumentSection(HomeTexts.TOOLS_TITLE, tools, state.opening, open)
+}
+
+/** "Os teus objetivos" (INU-92): the open goals of the latest consult on top, then the earlier ones with how they went. Read only. */
+@Composable
+private fun GoalsSection(goals: GoalsView) {
+    val body = LocalBody.current
+    BasicText(GoalTexts.TITLE, Modifier.semantics { heading() }, body.copy(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Brand.Rind))
+    if (goals.isEmpty) {
+        return Card(background = Brand.LightGreen) {
+            BasicText(GoalTexts.EMPTY, style = body.copy(fontSize = 15.sp, lineHeight = 21.sp))
+        }
+    }
+    goals.current?.let { group ->
+        Card(background = Brand.LightGreen) {
+            Small(GoalTexts.agreedOn(group.consultDate))
+            for (goal in group.goals) {
+                BasicText("• ${goal.text}", Modifier.padding(vertical = 2.dp), body.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Brand.Rind))
+            }
+        }
+    }
+    if (goals.earlier.isNotEmpty()) {
+        BasicText(GoalTexts.EARLIER, Modifier.semantics { heading() }, body.copy(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Brand.Rind))
+        for (group in goals.earlier) {
+            Card {
+                Small(GoalTexts.fromConsult(group.consultDate))
+                for (goal in group.goals) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        BasicText(goal.text, Modifier.weight(1f), body.copy(fontSize = 15.sp))
+                        goal.review?.let { StateChip(it) }
+                    }
+                }
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

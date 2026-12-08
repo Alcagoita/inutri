@@ -29,6 +29,10 @@ private class FakeHome : HomeRepository {
             Instant.parse("2026-11-11T10:00:00Z"), null,
         ),
     )
+    var goals = listOf(
+        ConsultGoal(LocalDate.parse("2026-11-09"), "Beber água ao acordar", 0, FeedbackState.CorreuBem, LocalDate.parse("2026-11-23")),
+        ConsultGoal(LocalDate.parse("2026-11-23"), "Comer devagar", 0),
+    )
     var fail = false
     var failDownload = false
     val seen = mutableListOf<String>()
@@ -44,6 +48,7 @@ private class FakeHome : HomeRepository {
         return plans
     }
     override suspend fun documents() = documents
+    override suspend fun goals() = goals
     override suspend fun download(storagePath: String): ByteArray {
         if (failDownload) throw HomeException()
         return byteArrayOf(1, 2, 3)
@@ -273,5 +278,23 @@ class HomeControllerTest {
         assertTrue(habitsEmpty(emptyList(), emptyList()))
         assertFalse(habitsEmpty(listOf(kept), emptyList()))
         assertFalse(habitsEmpty(emptyList(), listOf(tool)))
+    }
+
+    @Test
+    fun loadsHerGoalsWithTheOpenOnesOnTop() = runTest {
+        val home = controller()
+        home.load()
+        val goals = home.state.value.goals
+        assertEquals(listOf("Comer devagar"), goals.current?.goals?.map { it.text })
+        assertEquals(LocalDate.parse("2026-11-23"), goals.current?.consultDate)
+        assertEquals(FeedbackState.CorreuBem, goals.earlier.single().goals.single().review)
+    }
+
+    @Test
+    fun resetForgetsHerGoals() = runTest {
+        val home = controller()
+        home.load()
+        home.reset()
+        assertTrue(home.state.value.goals.isEmpty)
     }
 }

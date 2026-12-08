@@ -28,6 +28,9 @@ interface HomeRepository {
     /** The library documents ticked for her. */
     suspend fun documents(): List<PatientDocument>
 
+    /** The goals her professional set at each consult (INU-92). Never the consult notes. */
+    suspend fun goals(): List<ConsultGoal>
+
     /** The file of a document ticked for her. */
     suspend fun download(storagePath: String): ByteArray
 
@@ -55,6 +58,8 @@ data class HomeUiState(
     /** Null: no plan includes today, or none is published ("À espera do teu novo plano"). */
     val plan: ActivePlan? = null,
     val documents: List<PatientDocument> = emptyList(),
+    /** "Os teus objetivos" in Hábitos (INU-92). */
+    val goals: GoalsView = GoalsView(null, emptyList()),
     val onGlp1: Boolean = false,
     /** The latest dose recorded by the professional, shown on the medication day. */
     val dose: Dose? = null,
@@ -91,10 +96,11 @@ class HomeController(
             val onGlp1 = profile?.onGlp1 == true
             val plan = activePlan(repository.plans(day), day)
             val documents = sortDocuments(repository.documents())
+            val goals = goalsView(repository.goals())
             val dose = if (onGlp1) latestDose(repository.doses(), day) else null
             _state.update {
                 it.copy(
-                    loading = false, name = firstName(profile?.name), plan = plan, documents = documents,
+                    loading = false, name = firstName(profile?.name), plan = plan, documents = documents, goals = goals,
                     onGlp1 = onGlp1, dose = dose, remindersOn = reminders.medicationEnabled,
                 )
             }
