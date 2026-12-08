@@ -8,6 +8,7 @@ Uma ferramenta de acompanhamento nutricional para pacientes em perda de peso, **
 Tem duas partes:
 
 **Parte do profissional** (website, para o nutricionista)
+- Uma **agenda** como página inicial: as consultas do dia e da semana, os tipos de consulta, os locais e as marcações (INU-93).
 - Criar o plano de cada paciente, sempre feito à medida.
 - Colocar documentos e ferramentas de apoio numa biblioteca (cada um carregado uma só vez) e escolher quais dá a cada paciente.
 - Registar peso, perímetros e, para quem faz GLP-1, as doses e as datas.
@@ -20,6 +21,7 @@ Tem duas partes:
 - **Progresso**, os resultados ao longo do tempo: gráficos, medições e doses.
 - Preencher o feedback semanal e os reports do plano.
 - Receber um alerta no dia da toma da medicação (pacientes com GLP-1).
+- Pedir uma consulta num horário aberto pelo profissional, ver as suas marcações e entrar na lista de espera (INU-93).
 
 ## Promessas (o que a torna diferente)
 1. **Só o profissional cria ou altera o plano.** O paciente consulta, nunca altera.
@@ -49,6 +51,7 @@ Decidida pela Inês (INU-2, INU-4 e brainstorming de 24/11/2026, ver [decisoes.m
 - **App da paciente:** login e recuperação da palavra-passe; quatro separadores, **Início · Nutrição · Progresso · Hábitos** (INU-70); na Nutrição, o plano, as receitas, o guia de compras por supermercado e os documentos de apoio escolhidos para ela (só leitura); nos Hábitos, o que está a manter e as ferramentas escolhidas para ela; no Progresso, a evolução com as doses e o registo de medições; feedback semanal; lembrete no dia da toma; leitor de código de barras.
 - **Plano da paciente** (INU-79): a folha do plano tem duas partes. Os **cálculos** (alimentos, gramas e somas) são só da nutricionista. Ao lado, o **plano da paciente** parte dos cálculos e é editável: hora de cada refeição, a quantidade antes do alimento ("100 g de peito de frango") e liberdade para escrever, por exemplo, "100 g de carne, peixe ou 2 ovos". A app e o PDF mostram só o plano da paciente, nunca os cálculos nem valores por alimento; os valores por refeição aparecem por omissão e a nutricionista pode retirá-los. O PDF segue o modelo "Plano alimentar" ([mockup/Plano-PDF.pptx](mockup/Plano-PDF.pptx)), com a cédula, o telefone e o email da nutricionista no rodapé.
 - **Receitas e ferramentas** são documentos da biblioteca com uma categoria (documento, receita ou ferramenta), escolhidos pela nutricionista para cada paciente (INU-70). Na app diz-se "Ferramentas", nunca "coaching". Uma ficha de registo alimentar em PDF pode ser dada como ferramenta antes de existir o diário.
+- **Agenda e marcações** (INU-93, por fases): a agenda é a página inicial do website (dia e semana), com tipos de consulta (nome, duração, preço só informativo) e locais (presencial ou online, com o link da sala colado pela nutricionista); marcações à mão para qualquer paciente, ligadas às Consultas; horários abertos onde as pacientes com app pedem uma marcação, que a nutricionista aprova ou recusa; lista de espera para uma consulta mais cedo; e uma página pública só com as vagas, para quem não tem a app pedir uma consulta. Avisos na app e por email, sem dados de saúde e sem notificações push.
 - **Nos dois:** consentimento e privacidade antes de entrarem dados reais.
 - **O website funciona sem a app** (INU-48): a nutricionista acompanha cada paciente por inteiro no website, tenha ela a app ou não. Só o que vem da paciente (feedback, medições registadas por ela, lembretes) precisa da app.
 - **Fica para depois:** diário alimentar nos Hábitos, ativado pela nutricionista só para quem precisa, com o atalho "Registar refeição" no Início, sem "bom" ou "mau" e com as calorias (se houver, estimadas por IA num serviço na Europa) só no website (INU-70); botão "Perguntar à nutricionista" no Início, com o prazo de resposta e o aviso para falar com o médico em caso de urgência ou sobre a medicação, em vez de um chat (INU-70); receitas com ingredientes e passos ligadas ao plano e ao guia de compras, e ferramentas interativas com respostas nos reports (INU-70); passos e desafios de atividade física (INU-65); gestor da equipa no website.

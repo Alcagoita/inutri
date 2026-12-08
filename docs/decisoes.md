@@ -4,6 +4,24 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 8 de dezembro de 2026 — agenda, marcações pela app, lista de espera e página pública (INU-93)
+
+- **Decisão (primeira versão, por fases):**
+  1. **A agenda é a página inicial do website:** vista do dia (por omissão) e da semana, com a hora, a paciente, o tipo de consulta, a duração, o preço e o local. A lista de pacientes continua no menu.
+  2. **Tipos de consulta** definidos pela nutricionista: nome, duração e preço. O preço é **só informativo**: sem pagamentos online, por agora.
+  3. **Locais editáveis:** presencial (nome e morada; pode haver vários consultórios) ou online. **No online, a nutricionista cola o link** da sua sala de videochamada. A inutri não cria links e não envia dados a serviços fora da UE.
+  4. **Marcações à mão** pela nutricionista, ligadas à paciente (qualquer estado na app, incluindo "Sem app") e ao separador "Consultas" (INU-89).
+  5. **Horários abertos:** a nutricionista abre períodos (um dia ou todas as semanas, horas, local, tipos de consulta aceites). As pacientes com app **pedem** uma marcação numa hora livre; **a nutricionista aprova ou recusa**; a paciente é avisada na app e por email, sem dados de saúde (por exemplo "A tua consulta de 12 de dezembro às 10h foi confirmada").
+  6. **Lista de espera:** a paciente pode pedir para ficar em lista de espera por uma consulta mais cedo do que a primeira vaga. Quando abre uma vaga, a primeira da lista é avisada e pode pedi-la; o pedido continua a precisar de aprovação.
+  7. **Página pública de marcações** para quem não tem a app: um calendário só com as vagas, nunca com nomes. A pessoa pede a marcação com nome, email e telefone, confirma o email, e a nutricionista aprova ou recusa; a resposta segue por email.
+  8. **Avisos:** só na app (quando a paciente a abre) e por email, pela Brevo (UE). **Sem notificações push** nesta decisão: precisariam dos serviços da Apple e da Google, e seriam uma decisão nova.
+- **Fases:** 1. agenda, tipos, locais e marcações à mão (INU-95) · 2. horários abertos e pedidos pela app (INU-96) · 3. lista de espera (INU-97) · 4. página pública (INU-98).
+- **Quem:** Inês Nascimento.
+- **Porquê:** a agenda organiza o dia de trabalho e liga-se às consultas. As marcações pela app, a lista de espera e a página pública poupam mensagens e telefonemas. O preço fica informativo e o link da videochamada é colado à mão para não juntar pagamentos nem serviços de fora da UE.
+- **Muda:** o website deixa de ser só da nutricionista com uma exceção (a página do consentimento): passa a ter também a página pública de marcações, sem login (ver CLAUDE.md).
+- **Modelo de dados:** tabelas `consult_types`, `locations`, `availability`, `appointments`, `waitlist` e `booking_requests` (ver [modelo-de-dados.md](modelo-de-dados.md), "Agenda").
+- **Tarefas:** INU-93 (esta decisão e o modelo de dados), INU-94 (base de dados, migração no `inutri-web`), INU-95 (website: agenda), INU-96 (marcações pela app), INU-97 (lista de espera), INU-98 (página pública).
+
 ## 8 de dezembro de 2026 — a paciente continua a ler os alimentos do plano, sem a app os mostrar (INU-80)
 
 - **Decisão:** nas versões publicadas, a paciente **continua a ler** `plan_items` (os alimentos e as gramas dos cálculos). A app **nunca os mostra**, nem valores por alimento: o ecrã do plano mostra só o plano da paciente (INU-79). Servem só o guia de compras (INU-20) e o leitor de código de barras (INU-21, "em que refeição do plano").
