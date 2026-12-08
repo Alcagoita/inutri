@@ -4,7 +4,6 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
-<<<<<<< HEAD
 ## 8 de dezembro de 2026 — agenda, marcações pela app, lista de espera e página pública (INU-93)
 
 - **Decisão (primeira versão, por fases):**
@@ -22,14 +21,13 @@ As mais recentes ficam no topo.
 - **Muda:** o website deixa de ser só da nutricionista com uma exceção (a página do consentimento): passa a ter também a página pública de marcações, sem login (ver CLAUDE.md).
 - **Modelo de dados:** tabelas `consult_types`, `locations`, `availability`, `appointments`, `waitlist` e `booking_requests` (ver [modelo-de-dados.md](modelo-de-dados.md), "Agenda").
 - **Tarefas:** INU-93 (esta decisão e o modelo de dados), INU-94 (base de dados, migração no `inutri-web`), INU-95 (website: agenda), INU-96 (marcações pela app), INU-97 (lista de espera), INU-98 (página pública).
-=======
+
 ## 8 de dezembro de 2026 — a paciente continua a ler os alimentos do plano, sem a app os mostrar (INU-80)
 
 - **Decisão:** nas versões publicadas, a paciente **continua a ler** `plan_items` (os alimentos e as gramas dos cálculos). A app **nunca os mostra**, nem valores por alimento: o ecrã do plano mostra só o plano da paciente (INU-79). Servem só o guia de compras (INU-20) e o leitor de código de barras (INU-21, "em que refeição do plano").
 - **Quem:** Inês Nascimento.
 - **Porquê:** o guia de compras e o leitor precisam dos alimentos do plano. Guardá-los à parte ao publicar dava mais trabalho e não protegia nada: os valores por alimento já estão na tabela `foods`, que qualquer pessoa com sessão lê. A regra que importa é o que a app mostra.
 - **Tarefas:** INU-80 (modelo de dados). Responde ao ponto "a confirmar depois" da INU-79 sobre o guia de compras.
->>>>>>> origin/develop
 
 ## 7 de dezembro de 2026 — separador "Consultas" com notas e objetivos (INU-89)
 
