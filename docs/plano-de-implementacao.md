@@ -39,6 +39,8 @@ Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu
 
 **Separadores da app (INU-70, 04/12/2026).** A maqueta ([INU-71](https://olegarioncnascimento.atlassian.net/browse/INU-71)) e o modelo de dados da categoria dos documentos ([INU-72](https://olegarioncnascimento.atlassian.net/browse/INU-72)) não dependem de nada além da decisão e podem começar já. A migração ([INU-73](https://olegarioncnascimento.atlassian.net/browse/INU-73)) vem depois da INU-72. O website ([INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74)) entra na fase 6, depois da INU-12 e da INU-73. A app ([INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75)) entra na fase 7, depois das INU-16, INU-18, INU-19, INU-71 e INU-73.
 
+**Consultas e objetivos (INU-89, 07/12/2026).** A decisão e o modelo de dados ([INU-89](https://olegarioncnascimento.atlassian.net/browse/INU-89)) não dependem de nada. A migração ([INU-90](https://olegarioncnascimento.atlassian.net/browse/INU-90)) vem depois da INU-89. O website ([INU-91](https://olegarioncnascimento.atlassian.net/browse/INU-91), separador "Consultas") entra na fase 6, depois da INU-11 e da INU-90. A app ([INU-92](https://olegarioncnascimento.atlassian.net/browse/INU-92), "Os teus objetivos" no separador Hábitos) entra na fase 7, depois da INU-75 e da INU-90.
+
 **Cálculos antes do plano, peso inicial e peso objetivo (INU-86, 07/12/2026).** O website ([INU-85](https://olegarioncnascimento.atlassian.net/browse/INU-85): separador "Cálculos" e metas no topo da folha do plano) só usa dados que já existem e entra na fase 6, depois da INU-78 e da INU-10. A migração ([INU-87](https://olegarioncnascimento.atlassian.net/browse/INU-87): peso inicial e peso objetivo na ficha clínica) vem depois da INU-86. O website ([INU-88](https://olegarioncnascimento.atlassian.net/browse/INU-88): os dois pesos e a janela do peso ideal e ajustado na ficha clínica) vem depois das INU-87, INU-11 e INU-78.
 
 **Plano da paciente (INU-79, 07/12/2026).** O modelo de dados ([INU-80](https://olegarioncnascimento.atlassian.net/browse/INU-80)) começa depois desta decisão; a migração ([INU-81](https://olegarioncnascimento.atlassian.net/browse/INU-81)) vem depois da INU-80. O website ([INU-82](https://olegarioncnascimento.atlassian.net/browse/INU-82), janela "Plano da paciente") entra na fase 6, depois da INU-10 e da INU-81; o PDF com o design do modelo ([INU-83](https://olegarioncnascimento.atlassian.net/browse/INU-83)) vem depois da INU-82 e da INU-52. A app ([INU-84](https://olegarioncnascimento.atlassian.net/browse/INU-84)) entra na fase 7, depois da INU-16 e da INU-81, e fica no separador Nutrição se a INU-75 já tiver entrado.
@@ -99,6 +101,12 @@ flowchart LR
   11 --> 88
   78 --> 88
   73 --> 75
+  89[INU-89 Consultas: modelo] --> 90[INU-90 Consultas: migração]
+  11 --> 91[INU-91 Website: Consultas]
+  90 --> 91
+  75 --> 92[INU-92 App: objetivos]
+  90 --> 92
+
   79[INU-79 Plano da paciente: decisão] --> 80[INU-80 Plano da paciente: modelo]
   80 --> 81[INU-81 Plano da paciente: migração]
   10 --> 82[INU-82 Website: plano da paciente]

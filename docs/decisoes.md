@@ -4,6 +4,19 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 7 de dezembro de 2026 — separador "Consultas" com notas e objetivos (INU-89)
+
+- **Decisão:**
+  1. **Separador novo "Consultas"** na página da paciente, no website, depois da ficha clínica: Resumo e evolução · Ficha clínica (privada) · **Consultas** · Cálculos · Plano · Documentos.
+  2. **A ficha clínica fica com o que se preenche na primeira consulta.** As notas de consulta saem da ficha clínica e passam para "Consultas".
+  3. **Em cada consulta, uma entrada com a data:** as notas da consulta (privadas, como hoje) e os **objetivos definidos** (uma lista, por exemplo "comer devagar").
+  4. **Na consulta seguinte, a nutricionista revê os objetivos anteriores** com os três estados da marca: *Correu bem* · *A construir* · *Ficou para a próxima*. Fica o histórico dos hábitos.
+  5. **Os objetivos aparecem à paciente na app**, no separador Hábitos, em "Os teus objetivos": ela lê, não altera. As notas da consulta nunca aparecem à paciente.
+- **Quem:** Inês Nascimento.
+- **Porquê:** a ficha clínica preenche-se uma vez; as consultas mudam a cada encontro. Objetivos visíveis ajudam a paciente a lembrar-se do que combinaram, sem julgamento.
+- **Modelo de dados:** as notas continuam em `clinical_notes`; tabela nova `consult_goals`, que a paciente lê e nunca escreve (ver [modelo-de-dados.md](modelo-de-dados.md)).
+- **Tarefas:** INU-89 (esta decisão e o modelo de dados), INU-90 (base de dados, migração no `inutri-web`), INU-91 (website, separador "Consultas"), INU-92 (app, "Os teus objetivos" no separador Hábitos).
+
 ## 7 de dezembro de 2026 — "Cálculos" antes do plano, metas no topo da folha do plano, peso inicial e peso objetivo na ficha clínica (INU-86)
 
 - **Decisão:**
