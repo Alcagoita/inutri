@@ -45,6 +45,8 @@ Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu
 
 **Plano da paciente (INU-79, 07/12/2026).** O modelo de dados ([INU-80](https://olegarioncnascimento.atlassian.net/browse/INU-80)) começa depois desta decisão; a migração ([INU-81](https://olegarioncnascimento.atlassian.net/browse/INU-81)) vem depois da INU-80. O website ([INU-82](https://olegarioncnascimento.atlassian.net/browse/INU-82), janela "Plano da paciente") entra na fase 6, depois da INU-10 e da INU-81; o PDF com o design do modelo ([INU-83](https://olegarioncnascimento.atlassian.net/browse/INU-83)) vem depois da INU-82 e da INU-52. A app ([INU-84](https://olegarioncnascimento.atlassian.net/browse/INU-84)) entra na fase 7, depois da INU-16 e da INU-81, e fica no separador Nutrição se a INU-75 já tiver entrado.
 
+**Agenda e marcações (INU-93, 08/12/2026).** A decisão e o modelo de dados ([INU-93](https://olegarioncnascimento.atlassian.net/browse/INU-93)) não dependem de nada. A migração ([INU-94](https://olegarioncnascimento.atlassian.net/browse/INU-94)) vem depois da INU-93. Depois, por fases: 1. a agenda no website ([INU-95](https://olegarioncnascimento.atlassian.net/browse/INU-95)), depois da INU-94; 2. as marcações pela app ([INU-96](https://olegarioncnascimento.atlassian.net/browse/INU-96)), depois da INU-95 e da INU-75; 3. a lista de espera ([INU-97](https://olegarioncnascimento.atlassian.net/browse/INU-97)) e 4. a página pública ([INU-98](https://olegarioncnascimento.atlassian.net/browse/INU-98)), ambas depois da INU-96. A INU-96 e a INU-97 têm um pull request em cada repositório.
+
 **Caminho crítico** (a sequência mais longa, que define o tempo total): INU-23 → INU-5 → INU-6 → INU-7 → INU-8 → INU-10 → INU-16 → INU-20 → INU-25. Atrasar uma destas atrasa tudo; as outras têm folga.
 
 ## Dependências
@@ -115,6 +117,13 @@ flowchart LR
   52[INU-52 Imprimir / PDF] --> 83
   16 --> 84[INU-84 App: plano da paciente]
   81 --> 84
+
+  93[INU-93 Agenda: modelo] --> 94[INU-94 Agenda: migração]
+  94 --> 95[INU-95 Website: agenda]
+  95 --> 96[INU-96 Marcações pela app]
+  75 --> 96
+  96 --> 97[INU-97 Lista de espera]
+  96 --> 98[INU-98 Página pública]
 ```
 
 ## Duas pessoas, duas linhas
