@@ -150,6 +150,55 @@ class PlanTest {
         assertEquals("Como medir a cintura", document.name)
         assertNull(document.seenAt)
         assertEquals(Instant.parse("2026-11-22T09:30:00.123Z"), document.updatedAt)
+        assertEquals(DocumentCategory.Document, document.category)
         assertNull(patientDocumentOf(json("""{"id":"pd2","shared_at":"2026-11-20T10:00:00Z"}""")))
+    }
+
+    // Categories (INU-75) ---------------------------------------------------
+
+    @Test
+    fun readsTheCategoryOfARow() {
+        val row = json(
+            """
+            {"id":"pd3","shared_at":"2026-11-20T10:00:00Z","seen_at":null,
+             "library_documents":{"name":"Creme de abóbora","category":"recipe","storage_path":"prof/creme.pdf","updated_at":null}}
+            """,
+        )
+        assertEquals(DocumentCategory.Recipe, assertNotNull(patientDocumentOf(row)).category)
+    }
+
+    @Test
+    fun anUnknownOrMissingCategoryIsASupportDocument() {
+        assertEquals(DocumentCategory.Recipe, DocumentCategory.of("recipe"))
+        assertEquals(DocumentCategory.Tool, DocumentCategory.of("tool"))
+        assertEquals(DocumentCategory.Document, DocumentCategory.of("document"))
+        assertEquals(DocumentCategory.Document, DocumentCategory.of(null))
+        assertEquals(DocumentCategory.Document, DocumentCategory.of("coaching"))
+    }
+
+    @Test
+    fun splitsHerDocumentsByCategoryEachInItsOwnOrder() {
+        val recipeSeen = document(seen = "2026-11-21T10:00:00Z", name = "Salada de grão").copy(category = DocumentCategory.Recipe)
+        val recipeNew = document(name = "Panquecas de aveia").copy(category = DocumentCategory.Recipe, sharedAt = Instant.parse("2026-11-01T10:00:00Z"))
+        val tool = document(name = "Registo de sinais de fome").copy(category = DocumentCategory.Tool)
+        val guide = document(seen = "2026-11-21T10:00:00Z", name = "Guia do prato")
+        val shelves = documentShelves(listOf(recipeSeen, guide, tool, recipeNew))
+        assertEquals(listOf(recipeNew, recipeSeen), shelves.recipes)
+        assertEquals(listOf(guide), shelves.documents)
+        assertEquals(listOf(tool), shelves.tools)
+        assertEquals(DocumentShelves(emptyList(), emptyList(), emptyList()), documentShelves(emptyList()))
+    }
+
+    @Test
+    fun aToolKeepsItsUpdatedBadge() {
+        val tool = document(seen = "2026-11-21T10:00:00Z", updated = "2026-11-25T10:00:00Z", name = "Ficha de registo").copy(category = DocumentCategory.Tool)
+        assertEquals(DocumentBadge.Updated, documentBadge(documentShelves(listOf(tool)).tools.single()))
+    }
+
+    @Test
+    fun aMealSummaryListsItsFoodsWithoutQuantities() {
+        val meal = PlanMeal("Almoço", 1, listOf(PlanItem("Peito de frango", 120.0), PlanItem("Arroz integral", 80.0), PlanItem("Brócolos", 100.0)))
+        assertEquals("Peito de frango, Arroz integral, Brócolos", mealSummary(meal))
+        assertEquals("", mealSummary(PlanMeal("Lanche", 2, emptyList())))
     }
 }

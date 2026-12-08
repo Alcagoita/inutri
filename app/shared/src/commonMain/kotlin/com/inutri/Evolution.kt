@@ -6,7 +6,7 @@ import kotlin.math.abs
 import kotlin.math.round
 
 // ---------------------------------------------------------------------------
-// Evolution and recording measurements (INU-18). She is compared only with herself.
+// Progresso: evolution and recording measurements (INU-18; the tab is Progresso since INU-75). She is compared only with herself.
 // Units and display rules: docs/modelo-de-dados.md, "Measurements and doses".
 // ---------------------------------------------------------------------------
 
@@ -188,10 +188,10 @@ object EvolutionTexts {
     const val BY_YOU = "Registo teu"
     const val BY_PROFESSIONAL = "Registo da tua nutricionista"
     const val PENDING = "por confirmar"
-    const val LOAD_FAILED = "Não conseguimos carregar a tua evolução. Verifica a internet e tenta outra vez."
+    const val LOAD_FAILED = "Não conseguimos carregar o teu progresso. Verifica a internet e tenta outra vez."
 
     const val FORM_TITLE = "Registar medição"
-    const val FORM_BACK = "‹ Evolução"
+    const val FORM_BACK = "‹ Progresso"
     const val FORM_SUBTITLE = "Preenche só o que mediste. A tua nutricionista recebe os valores."
     const val DAY = "Data"
     const val MASS_TITLE = "Massa gorda e massa muscular"

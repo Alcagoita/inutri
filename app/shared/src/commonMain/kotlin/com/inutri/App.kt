@@ -144,7 +144,7 @@ private fun LoginScreen(state: AuthUiState, status: ServerStatus, act: Act) {
     var email by rememberSaveable { mutableStateOf(state.email) }
     var password by rememberSaveable { mutableStateOf("") }
     Page {
-        Header("Olá! Que bom ver-te.", "Entra para veres o teu plano e a tua evolução.")
+        Header("Olá! Que bom ver-te.", "Entra para veres o teu plano e o teu progresso.")
         Form {
             Field("Email", email, { email = it }, KeyboardType.Email)
             Field("Palavra-passe", password, { password = it }, KeyboardType.Password, secret = true)

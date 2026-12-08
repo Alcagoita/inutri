@@ -17,6 +17,37 @@ As mais recentes ficam no topo.
 - **Modelo de dados:** as notas continuam em `clinical_notes`; tabela nova `consult_goals`, que a paciente lê e nunca escreve (ver [modelo-de-dados.md](modelo-de-dados.md)).
 - **Tarefas:** INU-89 (esta decisão e o modelo de dados), INU-90 (base de dados, migração no `inutri-web`), INU-91 (website, separador "Consultas"), INU-92 (app, "Os teus objetivos" no separador Hábitos).
 
+## 7 de dezembro de 2026 — "Cálculos" antes do plano, metas no topo da folha do plano, peso inicial e peso objetivo na ficha clínica (INU-86)
+
+- **Decisão:**
+  1. **Ordem da página da paciente no website:** Resumo e evolução · Ficha clínica (privada) · Cálculos · Plano · Documentos. A nutricionista trabalha por esta ordem.
+  2. **"Necessidades" passa a chamar-se "Cálculos"**, em todo o website, com cada cálculo na sua janela: IMC, peso ideal, peso ajustado, energia, macronutrientes, água. As fórmulas, os dados de partida e o histórico ficam como na INU-76.
+  3. **Topo da folha do plano:** só as **metas para aquele plano**, do último cálculo guardado (energia e macronutrientes), e as somas do dia do plano, com a diferença para cada meta. **Nunca o IMC nem os pesos** (ideal, ajustado, inicial ou objetivo). Só no website e só para a nutricionista: nunca no plano da paciente, na app nem no PDF.
+  4. **Ficha clínica:** **peso inicial** e **peso objetivo** para preencher (opcionais), e uma janela com o cálculo do **peso ideal** (IMC 22, com o intervalo saudável) e do **peso ajustado** (25 %, usado com IMC ≥ 30), com as fórmulas da INU-76, a partir da altura e do peso inicial, para ajudar a escolher o peso objetivo. O peso objetivo aparece também no Resumo e evolução, ao lado do peso atual.
+  5. **Micronutrientes: sem metas por agora.** O topo da folha do plano mostra só as **somas do dia** dos micronutrientes que a base de alimentos já guarda (fibra, açúcares, gordura saturada, cálcio), sem meta nem diferença. Nada muda no modelo de dados por causa deste ponto. Metas de micronutrientes, se vierem a ser precisas, são uma decisão nova.
+- **Quem:** Inês Nascimento.
+- **Porquê:** o website segue a ordem da consulta: recolher os dados, calcular, construir o plano. No topo do plano interessa o que o plano tem de cumprir, não o diagnóstico. O peso objetivo fica na ficha clínica privada porque é escolhido pela nutricionista na primeira consulta, com a ajuda do peso ideal e do peso ajustado. As metas de micronutrientes ficam de fora por agora: as somas do dia chegam para a nutricionista ver o plano.
+- **Muda:** o separador "Necessidades" (INU-78) muda de nome e de lugar, sem mudar as fórmulas. Tarefas: INU-86 (esta decisão e o modelo de dados), INU-85 (website: separador Cálculos e metas no topo da folha do plano), INU-87 (base de dados: peso inicial e peso objetivo, migração no `inutri-web`), INU-88 (website: peso inicial, peso objetivo e janela do peso ideal e ajustado na ficha clínica).
+
+## 7 de dezembro de 2026 — plano da paciente editável ao lado dos cálculos, na app e no PDF (INU-79)
+
+- **Decisão:**
+  1. **Duas partes na folha do plano (website):**
+     - **Cálculos, só da nutricionista:** os alimentos, as gramas e as somas, como hoje (INU-10).
+     - **Plano da paciente:** numa janela ao lado dos cálculos, preenchida a partir deles e **editável**. A nutricionista pode, por exemplo, calcular com "100 g de peito de frango" e escrever para a paciente "100 g de carne, peixe ou 2 ovos".
+  2. **O que a paciente vê é sempre o plano da paciente**, nunca os cálculos: na app e no PDF.
+  3. **Quantidade antes do alimento:** "100 g de peito de frango", e não "peito de frango 100 g".
+  4. **Hora de cada refeição** no plano da paciente (por exemplo 8h, 10h30).
+  5. **Valores nutricionais:** nunca por alimento para a paciente. **Por refeição** podem aparecer, e a nutricionista pode retirá-los em cada refeição (aparecem por omissão). Quando aparecem e vêm da Tabela do INSA, levam a linha da fonte (INU-38).
+  6. **Atualizar a partir dos cálculos:** enquanto a nutricionista não mexe no texto de uma refeição, ele acompanha os cálculos. Depois de editado, os cálculos não o apagam; há um botão "Atualizar a partir dos cálculos" por refeição.
+  7. **Design do PDF:** o do modelo "Plano alimentar" ([mockup/Plano-PDF.pptx](mockup/Plano-PDF.pptx)): paleta melancia, capa com os dados da paciente e a mensagem, "O teu dia" com as refeições por hora, assinatura e contactos no rodapé. O PDF leva a capa, "O teu dia" e a nota da nutricionista. As páginas fixas do modelo (equivalências, gordura, água, fibra, recomendações) ficam como documentos de apoio na biblioteca (INU-61).
+  8. **Contactos da nutricionista no PDF:** cédula profissional, telefone e email, guardados no perfil da nutricionista.
+  9. **Continua a valer:** só a nutricionista cria e altera o plano; cada plano é feito à mão; nada é gerado ou sugerido automaticamente (o texto de partida é só a cópia dos cálculos que ela fez).
+- **Quem:** Inês Nascimento.
+- **Porquê:** os cálculos precisam de alimentos concretos, mas a paciente precisa de liberdade e de um texto claro. Mostrar valores por alimento convida a contar calorias, o que vai contra a marca.
+- **A confirmar depois:** o guia de compras (INU-20) continua a usar os alimentos dos cálculos.
+- **Tarefas:** INU-79 (esta decisão e o modelo do PDF), INU-80 (modelo de dados), INU-81 (base de dados, migração no `inutri-web`), INU-82 (website, janela "Plano da paciente"), INU-83 (website, PDF com o design do modelo), INU-84 (app, o plano mostra o plano da paciente).
+
 ## 4 de dezembro de 2026 — separador de necessidades nutricionais na página da paciente (INU-76)
 
 - **Decisão:** a página da paciente, no website, ganha o separador **"Necessidades"**, com os cálculos das necessidades nutricionais. É só para a nutricionista e **nunca aparece na app**. São valores de referência: a nutricionista ajusta tudo à mão, e o plano continua a ser feito à mão.
