@@ -75,7 +75,10 @@ private val fullMonths = listOf(
 )
 
 /** "Segunda, 23 de novembro". */
-fun longDayLabel(day: LocalDate): String = "${weekdays[day.dayOfWeek.ordinal]}, ${day.day} de ${fullMonths[day.month.ordinal]}"
+fun longDayLabel(day: LocalDate): String = "${weekdays[day.dayOfWeek.ordinal]}, ${dayMonthLabel(day)}"
+
+/** "7 de dezembro". */
+fun dayMonthLabel(day: LocalDate): String = "${day.day} de ${fullMonths[day.month.ordinal]}"
 
 /** 0 = Monday … 6 = Sunday, as plans.medication_weekday. */
 fun weekdayIndex(day: LocalDate): Int = day.dayOfWeek.ordinal - DayOfWeek.MONDAY.ordinal
