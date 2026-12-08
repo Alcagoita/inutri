@@ -4,6 +4,13 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 8 de dezembro de 2026 — a paciente continua a ler os alimentos do plano, sem a app os mostrar (INU-80)
+
+- **Decisão:** nas versões publicadas, a paciente **continua a ler** `plan_items` (os alimentos e as gramas dos cálculos). A app **nunca os mostra**, nem valores por alimento: o ecrã do plano mostra só o plano da paciente (INU-79). Servem só o guia de compras (INU-20) e o leitor de código de barras (INU-21, "em que refeição do plano").
+- **Quem:** Inês Nascimento.
+- **Porquê:** o guia de compras e o leitor precisam dos alimentos do plano. Guardá-los à parte ao publicar dava mais trabalho e não protegia nada: os valores por alimento já estão na tabela `foods`, que qualquer pessoa com sessão lê. A regra que importa é o que a app mostra.
+- **Tarefas:** INU-80 (modelo de dados). Responde ao ponto "a confirmar depois" da INU-79 sobre o guia de compras.
+
 ## 7 de dezembro de 2026 — separador "Consultas" com notas e objetivos (INU-89)
 
 - **Decisão:**
