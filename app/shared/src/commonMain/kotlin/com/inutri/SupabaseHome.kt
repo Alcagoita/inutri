@@ -51,7 +51,7 @@ class SupabaseHome(private val client: SupabaseClient) : HomeRepository {
     }
 
     override suspend fun documents(): List<PatientDocument> = call {
-        val columns = Columns.raw("id,shared_at,seen_at,library_documents(name,storage_path,updated_at)")
+        val columns = Columns.raw("id,shared_at,seen_at,library_documents(name,category,storage_path,updated_at)")
         jsonRows(client.from("patient_documents").select(columns).data).mapNotNull(::patientDocumentOf)
     }
 
@@ -120,6 +120,7 @@ fun patientDocumentOf(row: JsonObject): PatientDocument? {
         sharedAt = row.string("shared_at")?.let(Instant::parse) ?: return null,
         seenAt = row.string("seen_at")?.let(Instant::parse),
         updatedAt = library.string("updated_at")?.let(Instant::parse),
+        category = DocumentCategory.of(library.string("category")),
     )
 }
 

@@ -233,11 +233,45 @@ class HomeControllerTest {
         val reminders = FakeReminders()
         val home = controller(glp1Home(), viewer, reminders)
         home.load()
-        home.select(Tab.Documents)
-        assertEquals(Tab.Documents, home.state.value.tab)
+        home.select(Tab.Habits)
+        assertEquals(Tab.Habits, home.state.value.tab)
         home.reset()
         assertEquals(1, viewer.cleared)
         assertNull(reminders.scheduled)
         assertEquals(HomeUiState(), home.state.value)
+    }
+
+    @Test
+    fun theBarHasFourTabs() {
+        assertEquals(listOf("Início", "Nutrição", "Progresso", "Hábitos"), Tab.entries.map { it.label })
+    }
+
+    @Test
+    fun nutritionAndHabitsGetOnlyTheDocumentsTickedForHer() = runTest {
+        val fake = FakeHome().apply {
+            documents = listOf(
+                PatientDocument("pd1", "Guia do prato", "prof/guia.pdf", Instant.parse("2026-11-20T10:00:00Z"), null, null),
+                PatientDocument("pd2", "Creme de abóbora", "prof/creme.pdf", Instant.parse("2026-11-19T10:00:00Z"), null, null, DocumentCategory.Recipe),
+                PatientDocument("pd3", "Sinais de fome", "prof/fome.pdf", Instant.parse("2026-11-18T10:00:00Z"), null, null, DocumentCategory.Tool),
+            )
+        }
+        val home = controller(fake, FakeViewer(), FakeReminders())
+        home.load()
+        val shelves = home.state.value.shelves
+        assertEquals(listOf("pd2"), shelves.recipes.map { it.id })
+        assertEquals(listOf("pd1"), shelves.documents.map { it.id })
+        assertEquals(listOf("pd3"), shelves.tools.map { it.id })
+        home.open(shelves.tools.single())
+        assertEquals(listOf("pd3"), fake.seen)
+        assertNull(documentBadge(home.state.value.shelves.tools.single()))
+    }
+
+    @Test
+    fun habitsIsEmptyOnlyWithNothingKeptAndNoTools() {
+        val tool = PatientDocument("pd3", "Sinais de fome", "prof/fome.pdf", Instant.parse("2026-11-18T10:00:00Z"), null, null, DocumentCategory.Tool)
+        val kept = KeepingRow("water", "Água", "4 dias", FeedbackState.CorreuBem)
+        assertTrue(habitsEmpty(emptyList(), emptyList()))
+        assertFalse(habitsEmpty(listOf(kept), emptyList()))
+        assertFalse(habitsEmpty(emptyList(), listOf(tool)))
     }
 }

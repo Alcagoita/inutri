@@ -207,7 +207,7 @@ private fun ColumnScope.KeepingPage(state: FeedbackUiState, go: (suspend Feedbac
 
 /** Light green, honey or a neutral beige: three states, never red (brand tone). */
 @Composable
-private fun StateChip(state: FeedbackState) {
+internal fun StateChip(state: FeedbackState) {
     val background = when (state) {
         FeedbackState.CorreuBem -> Brand.LightGreen
         FeedbackState.AConstruir -> Brand.Honey

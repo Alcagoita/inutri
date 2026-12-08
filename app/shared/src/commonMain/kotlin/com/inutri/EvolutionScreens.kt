@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
-/** Evolução (INU-18): weight with the doses, measures since the start, and the form to record. */
+/** Progresso (INU-18, INU-75): weight with the doses, measures since the start, and the form to record. */
 @Composable
 internal fun ColumnScope.EvolutionTab(
     state: EvolutionUiState,

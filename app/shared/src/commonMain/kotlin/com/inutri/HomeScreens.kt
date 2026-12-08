@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
-/** Signed in: the five tabs (INU-16). The weekly feedback (INU-17) opens over them. */
+/** Signed in: the four tabs (INU-75). The weekly feedback (INU-17), the full plan and the privacy screen open over them. */
 @Composable
 fun MainScreen(
     home: HomeController,
@@ -53,18 +53,28 @@ fun MainScreen(
 ) {
     val state by home.state.collectAsState()
     val evolutionState by evolution.state.collectAsState()
+    val feedbackState by feedback.state.collectAsState()
     val scope = rememberCoroutineScope()
     var inFeedback by rememberSaveable { mutableStateOf(false) }
     var inPrivacy by rememberSaveable { mutableStateOf(false) }
+    var inPlan by rememberSaveable { mutableStateOf(false) }
     if (inFeedback) return FeedbackScreen(feedback, onBack = { inFeedback = false })
     if (inPrivacy) return PrivacyScreen(privacy, onBack = { inPrivacy = false })
     fun openFeedback(page: FeedbackPage) {
         inFeedback = true
         scope.launch { feedback.open(page) }
     }
+    val openDocument: (PatientDocument) -> Unit = { scope.launch { home.open(it) } }
 
-    // Fresh every time she opens Evolução: the professional may have confirmed or added values.
-    LaunchedEffect(state.tab) { if (state.tab == Tab.Evolution) evolution.load() }
+    // Fresh every time she opens Progresso (the professional may have confirmed or added values)
+    // or Hábitos (her latest feedback gives "O que estás a manter").
+    LaunchedEffect(state.tab) {
+        when (state.tab) {
+            Tab.Progress -> evolution.load()
+            Tab.Habits -> feedback.load()
+            else -> Unit
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(Brand.Cream)) {
         Box(Modifier.weight(1f)) {
@@ -72,14 +82,22 @@ fun MainScreen(
                 NoticeBox(state.notice)
                 when (state.tab) {
                     Tab.Home -> HomeTab(state, today, ::openFeedback, { on -> scope.launch { home.setReminders(on) } }, { inPrivacy = true }, onSignOut)
-                    Tab.Plan -> PlanTab(state, today)
-                    Tab.Documents -> DocumentsTab(state) { scope.launch { home.open(it) } }
-                    Tab.Evolution -> EvolutionTab(evolutionState, state.plan?.start, today, evolution) { scope.launch { evolution.send() } }
-                    Tab.Shopping -> ComingSoonTab(state.tab)
+                    Tab.Nutrition ->
+                        if (inPlan) {
+                            LinkButton(HomeTexts.NUTRITION_BACK) { inPlan = false }
+                            PlanTab(state, today)
+                        } else {
+                            NutritionTab(state, today, { inPlan = true }, openDocument)
+                        }
+                    Tab.Progress -> EvolutionTab(evolutionState, state.plan?.start, today, evolution) { scope.launch { evolution.send() } }
+                    Tab.Habits -> HabitsTab(state, feedbackState, { openFeedback(FeedbackPage.Keeping) }, openDocument)
                 }
             }
         }
-        TabBar(state.tab) { home.select(it) }
+        TabBar(state.tab) {
+            inPlan = false
+            home.select(it)
+        }
     }
 }
 
@@ -219,9 +237,46 @@ private fun ReminderSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
 }
 
 // ---------------------------------------------------------------------------
-// Plano
+// Nutrição: what the professional gives her, read only (INU-75).
 // ---------------------------------------------------------------------------
 
+@Composable
+private fun NutritionTab(state: HomeUiState, today: LocalDate, openPlan: () -> Unit, open: (PatientDocument) -> Unit) {
+    val body = LocalBody.current
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Title(Tab.Nutrition.label)
+        Small(HomeTexts.NUTRITION_SUBTITLE)
+    }
+    if (state.loading) return Small("A carregar…")
+    val plan = state.plan
+    if (plan == null) {
+        Card(background = Brand.LightGreen) {
+            BasicText(HomeTexts.WAITING_TITLE, style = body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 17.sp))
+            BasicText(HomeTexts.WAITING_TEXT, style = body.copy(fontSize = 15.sp, lineHeight = 21.sp))
+        }
+    } else {
+        Card(onClick = openPlan) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(HomeTexts.PLAN_TITLE, Modifier.weight(1f), body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 17.sp))
+                val week = planWeek(plan.start, plan.end, today)
+                Small("semana ${week.current} de ${week.total}")
+            }
+            for (meal in plan.meals) {
+                Column(Modifier.padding(vertical = 2.dp)) {
+                    BasicText(meal.name, style = body.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp))
+                    Small(mealSummary(meal))
+                }
+            }
+            BasicText("${HomeTexts.FULL_PLAN} ›", style = body.copy(fontWeight = FontWeight.Bold, color = Brand.Rind, fontSize = 15.sp))
+        }
+    }
+    val shelves = state.shelves
+    // A section with nothing in it does not show. The shopping guide comes with INU-20.
+    DocumentSection(HomeTexts.RECIPES_TITLE, shelves.recipes, state.opening, open)
+    DocumentSection(HomeTexts.DOCUMENTS_TITLE, shelves.documents, state.opening, open)
+}
+
+/** The full plan, opened from Nutrição. */
 @Composable
 private fun PlanTab(state: HomeUiState, today: LocalDate) {
     val body = LocalBody.current
@@ -257,25 +312,60 @@ private fun PlanTab(state: HomeUiState, today: LocalDate) {
 }
 
 // ---------------------------------------------------------------------------
-// Documentos
+// Hábitos: what she does (INU-75). Physical activity and the food diary come after the first version.
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun DocumentsTab(state: HomeUiState, open: (PatientDocument) -> Unit) {
+private fun HabitsTab(state: HomeUiState, feedback: FeedbackUiState, openKeeping: () -> Unit, open: (PatientDocument) -> Unit) {
     val body = LocalBody.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Title(HomeTexts.DOCUMENTS_TITLE)
-        Small(HomeTexts.DOCUMENTS_SUBTITLE)
+        Title(Tab.Habits.label)
+        Small(HomeTexts.HABITS_SUBTITLE)
     }
     if (state.loading) return Small("A carregar…")
-    if (state.documents.isEmpty()) return BasicText(HomeTexts.NO_DOCUMENTS, style = body.copy(lineHeight = 22.sp))
-    for (document in state.documents) {
+    val keeping = feedback.keeping + feedback.choices
+    val tools = state.shelves.tools
+    if (habitsEmpty(keeping, tools)) {
+        if (feedback.loading) return Small("A carregar…")
+        return Card(background = Brand.LightGreen) {
+            BasicText(HomeTexts.NO_HABITS, style = body.copy(fontSize = 15.sp, lineHeight = 21.sp))
+        }
+    }
+    if (keeping.isNotEmpty()) {
+        Card(onClick = openKeeping) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    BasicText(HomeTexts.KEEPING_TITLE, style = body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 17.sp))
+                    Small(HomeTexts.KEEPING_SUBTITLE)
+                }
+                BasicText("›", style = body.copy(fontSize = 26.sp, color = Brand.Rind, fontWeight = FontWeight.Bold))
+            }
+            for (row in keeping) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BasicText(row.label, Modifier.weight(1f), body.copy(fontSize = 15.sp))
+                    row.state?.let { StateChip(it) }
+                }
+            }
+        }
+    }
+    DocumentSection(HomeTexts.TOOLS_TITLE, tools, state.opening, open)
+}
+
+// ---------------------------------------------------------------------------
+// Recipes, support documents and tools: the library documents ticked for her, read only.
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun DocumentSection(title: String, documents: List<PatientDocument>, opening: String?, open: (PatientDocument) -> Unit) {
+    if (documents.isEmpty()) return
+    val body = LocalBody.current
+    BasicText(title, Modifier.semantics { heading() }, body.copy(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Brand.Rind))
+    for (document in documents) {
         Card(onClick = { open(document) }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     BasicText(document.name, style = body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 16.sp))
-                    val detail = if (state.opening == document.id) "A abrir…" else documentKind(document.storagePath)
-                    Small(detail)
+                    Small(if (opening == document.id) "A abrir…" else documentKind(document.storagePath))
                 }
                 documentBadge(document)?.let { badge ->
                     BasicText(
@@ -287,14 +377,4 @@ private fun DocumentsTab(state: HomeUiState, open: (PatientDocument) -> Unit) {
             }
         }
     }
-}
-
-// ---------------------------------------------------------------------------
-// Compras comes in its own task (INU-20).
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun ComingSoonTab(tab: Tab) {
-    Title(tab.label)
-    BasicText(HomeTexts.COMING_SOON, style = LocalBody.current.copy(lineHeight = 22.sp))
 }
