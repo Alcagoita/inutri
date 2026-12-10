@@ -4,6 +4,26 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 10 de dezembro de 2026 — anamnese por secções, dia alimentar habitual e questionário antes da primeira consulta (INU-100)
+
+- **Decisão (primeira versão):**
+  1. **Anamnese por secções na ficha clínica**, preenchida na primeira consulta e atualizável a qualquer momento; cada secção mostra a data da última alteração. Secções: história clínica · medicação e suplementos (incluindo GLP-1: qual, desde quando, efeitos) · alergias e intolerâncias · história do peso · hábitos alimentares (horários, apetite, preferências e aversões, petiscar, refeições fora, quem cozinha) · **dia alimentar habitual** · estilo de vida (sono, stress, atividade física, álcool, tabaco) · sintomas digestivos · saúde da mulher · motivação e objetivos. **Substitui os campos de texto livre atuais da ficha**; o conteúdo que já existe passa para as secções correspondentes.
+  2. **Dia alimentar habitual por refeição:** hora, onde come, o que come e a quantidade aproximada, bebidas; mais os petiscos entre refeições e as diferenças ao fim de semana.
+  3. **Questionário antes da primeira consulta:** a paciente preenche uma parte da anamnese (dia alimentar habitual, horários, apetite, preferências e aversões, alergias e intolerâncias, medicação, história do peso, sono, atividade física, objetivos):
+     - **na app**, se já a tiver;
+     - **por um link no email**, se não tiver app (como o consentimento por email, INU-56 e INU-59).
+     - Antes de responder, a paciente dá o consentimento: na app já o deu; na página do link aceita o texto do consentimento, que fica registado.
+  4. **As respostas aparecem na anamnese do website, editáveis**, marcadas "Preenchido pela paciente em <data>". Se a paciente não preencheu, a anamnese aparece **em branco** para a nutricionista preencher na consulta.
+  5. **Na folha do plano,** um painel recolhível com o dia alimentar habitual, para adaptar o plano à realidade da paciente.
+  6. **Em cada consulta seguinte,** no separador "Consultas", uma revisão rápida "O que mudou desde a última consulta?" (medicação ou dose, sintomas, apetite, sono, atividade; recordatório das 24 horas opcional), com atalho para atualizar a secção da anamnese.
+  7. **A anamnese continua privada:** a paciente nunca a lê, nem no website nem na app; só envia as suas respostas.
+- **Quem:** Inês Nascimento.
+- **Porquê:** o plano tem de partir da realidade da paciente; o questionário antes da consulta poupa tempo e a paciente chega preparada.
+- **Muda:** os campos de texto livre da ficha clínica (`history`, `usual_medication`, `allergies`, `lab_results`, `habits`, `weight_history`, `goals`) dão lugar às secções da anamnese. O website passa a ter mais uma página sem login para pacientes: a página do questionário, aberta pelo link do email (ver CLAUDE.md). A nutricionista decide quando pede o questionário ("Enviar questionário antes da consulta"): chega por email a quem não tem app e aparece na app a quem a tem.
+- **Continua a valer:** nenhuma recomendação médica. A secção de medicação é o que a paciente conta e a nutricionista anota; as doses de GLP-1 continuam a ser registadas à parte pela nutricionista (`doses`). Os emails nunca levam dados de saúde nem o nome.
+- **Modelo de dados:** tabelas `anamnesis_sections`, `usual_day_meals`, `intake_requests` e `intake_responses`, funções do servidor para o questionário, e a revisão rápida em `clinical_notes` (ver [modelo-de-dados.md](modelo-de-dados.md), "Anamnesis and pre-consult questionnaire").
+- **Tarefas:** INU-100 (esta decisão e o modelo de dados), INU-101 (base de dados, migração no `inutri-web`), INU-102 (website: anamnese na ficha clínica), INU-103 (website: questionário por email e página do link), INU-104 (app: questionário), INU-105 (website: dia habitual na folha do plano e revisão rápida nas consultas).
+
 ## 8 de dezembro de 2026 — agenda, marcações pela app, lista de espera e página pública (INU-93)
 
 - **Decisão (primeira versão, por fases):**

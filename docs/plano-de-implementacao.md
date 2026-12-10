@@ -47,6 +47,8 @@ Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu
 
 **Agenda e marcações (INU-93, 08/12/2026).** A decisão e o modelo de dados ([INU-93](https://olegarioncnascimento.atlassian.net/browse/INU-93)) não dependem de nada. A migração ([INU-94](https://olegarioncnascimento.atlassian.net/browse/INU-94)) vem depois da INU-93. Depois, por fases: 1. a agenda no website ([INU-95](https://olegarioncnascimento.atlassian.net/browse/INU-95)), depois da INU-94; 2. as marcações pela app ([INU-96](https://olegarioncnascimento.atlassian.net/browse/INU-96)), depois da INU-95 e da INU-75; 3. a lista de espera ([INU-97](https://olegarioncnascimento.atlassian.net/browse/INU-97)) e 4. a página pública ([INU-98](https://olegarioncnascimento.atlassian.net/browse/INU-98)), ambas depois da INU-96. A INU-96 e a INU-97 têm um pull request em cada repositório.
 
+**Anamnese e questionário antes da primeira consulta (INU-100, 10/12/2026).** A decisão e o modelo de dados ([INU-100](https://olegarioncnascimento.atlassian.net/browse/INU-100)) não dependem de nada. A migração ([INU-101](https://olegarioncnascimento.atlassian.net/browse/INU-101)) vem depois da INU-100. O website: a anamnese na ficha clínica ([INU-102](https://olegarioncnascimento.atlassian.net/browse/INU-102)) depois da INU-101; o questionário por email e a página do link ([INU-103](https://olegarioncnascimento.atlassian.net/browse/INU-103)) depois das INU-101, INU-102 e INU-59; o dia habitual na folha do plano e a revisão rápida nas consultas ([INU-105](https://olegarioncnascimento.atlassian.net/browse/INU-105)) depois das INU-102, INU-82 e INU-91. A app ([INU-104](https://olegarioncnascimento.atlassian.net/browse/INU-104), questionário) entra na fase 7, depois da INU-101 e da INU-75.
+
 **Caminho crítico** (a sequência mais longa, que define o tempo total): INU-23 → INU-5 → INU-6 → INU-7 → INU-8 → INU-10 → INU-16 → INU-20 → INU-25. Atrasar uma destas atrasa tudo; as outras têm folga.
 
 ## Dependências
@@ -124,6 +126,17 @@ flowchart LR
   75 --> 96
   96 --> 97[INU-97 Lista de espera]
   96 --> 98[INU-98 Página pública]
+
+  100[INU-100 Anamnese: modelo] --> 101[INU-101 Anamnese: migração]
+  101 --> 102[INU-102 Website: anamnese]
+  101 --> 103[INU-103 Website: questionário por email]
+  102 --> 103
+  59[INU-59 Website: consentimento por email] --> 103
+  101 --> 104[INU-104 App: questionário]
+  75 --> 104
+  102 --> 105[INU-105 Website: dia habitual e revisão]
+  82 --> 105
+  91 --> 105
 ```
 
 ## Duas pessoas, duas linhas
