@@ -94,6 +94,7 @@ fun App(platform: PlatformServices) {
     val feedback = remember { FeedbackController(client?.let { SupabaseFeedback(it) }, today) }
     val home = remember { HomeController(client?.let { SupabaseHome(it) }, platform.documents, platform.reminders, today) }
     val evolution = remember { EvolutionController(client?.let { SupabaseEvolution(it) }, today) }
+    val booking = remember { BookingController(client?.let { SupabaseBooking(it) }) }
     val state by controller.state.collectAsState()
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(ServerStatus.Checking) }
@@ -106,6 +107,7 @@ fun App(platform: PlatformServices) {
         } else {
             home.reset()
             evolution.reset()
+            booking.reset()
             privacy.reset()
         }
     }
@@ -132,7 +134,7 @@ fun App(platform: PlatformServices) {
             is Screen.NewPassword -> NewPasswordScreen(state, screen.firstAccess, act = ::act)
             Screen.Locked -> LockedScreen(state, act = ::act)
             Screen.Consent -> ConsentScreen(state, onConsent = { agreed -> act { giveConsent(agreed) } }, onSignOut = { act { signOut() } })
-            Screen.Home -> MainScreen(home, feedback, evolution, privacy, today()) { act { signOut() } }
+            Screen.Home -> MainScreen(home, feedback, evolution, privacy, booking, today()) { act { signOut() } }
         }
     }
 }
