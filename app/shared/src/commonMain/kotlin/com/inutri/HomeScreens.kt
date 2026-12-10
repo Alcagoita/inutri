@@ -263,8 +263,8 @@ private fun NutritionTab(state: HomeUiState, today: LocalDate, openPlan: () -> U
             }
             for (meal in plan.meals) {
                 Column(Modifier.padding(vertical = 2.dp)) {
-                    BasicText(meal.name, style = body.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp))
-                    Small(mealSummary(meal))
+                    BasicText(mealHeading(meal), style = body.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp))
+                    mealSummary(meal).takeIf { it.isNotEmpty() }?.let { Small(it) }
                 }
             }
             BasicText("${HomeTexts.FULL_PLAN} ›", style = body.copy(fontWeight = FontWeight.Bold, color = Brand.Rind, fontSize = 15.sp))
@@ -299,15 +299,15 @@ private fun PlanTab(state: HomeUiState, today: LocalDate) {
     }
     for (meal in plan.meals) {
         Card {
-            BasicText(meal.name, Modifier.semantics { heading() }, body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 17.sp))
-            for (item in meal.items) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BasicText(item.food, Modifier.weight(1f), body.copy(fontSize = 15.sp))
-                    BasicText(gramsLabel(item.grams), style = body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold))
-                }
+            // Her plan as the professional wrote it (INU-84): never the foods and grams of the calculations.
+            BasicText(mealHeading(meal), Modifier.semantics { heading() }, body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 17.sp))
+            mealText(meal).takeIf { it.isNotEmpty() }?.let { text ->
+                BasicText(text, style = body.copy(fontSize = 15.sp, lineHeight = 22.sp))
             }
+            shownValues(meal)?.let { values -> Small(mealValuesLabel(values)) }
         }
     }
+    if (showsInsaSource(plan.meals)) Small(INSA_SOURCE)
     BasicText(HomeTexts.PLAN_FOOTER, Modifier.fillMaxWidth(), body.copy(fontSize = 14.sp, textAlign = TextAlign.Center, color = Brand.Rind))
 }
 
