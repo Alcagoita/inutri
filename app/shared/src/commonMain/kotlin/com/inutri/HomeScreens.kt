@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /** Signed in: the four tabs (INU-75). The weekly feedback (INU-17), the full plan and the privacy screen open over them. */
 @Composable
@@ -48,18 +49,23 @@ fun MainScreen(
     feedback: FeedbackController,
     evolution: EvolutionController,
     privacy: PrivacyController,
+    booking: BookingController,
     today: LocalDate,
     onSignOut: () -> Unit,
 ) {
     val state by home.state.collectAsState()
     val evolutionState by evolution.state.collectAsState()
     val feedbackState by feedback.state.collectAsState()
+    val bookingState by booking.state.collectAsState()
+    val zone = TimeZone.currentSystemDefault()
     val scope = rememberCoroutineScope()
     var inFeedback by rememberSaveable { mutableStateOf(false) }
     var inPrivacy by rememberSaveable { mutableStateOf(false) }
     var inPlan by rememberSaveable { mutableStateOf(false) }
+    var inBooking by rememberSaveable { mutableStateOf(false) }
     if (inFeedback) return FeedbackScreen(feedback, onBack = { inFeedback = false })
     if (inPrivacy) return PrivacyScreen(privacy, onBack = { inPrivacy = false })
+    if (inBooking) return BookingScreen(booking, zone, onBack = { inBooking = false })
     fun openFeedback(page: FeedbackPage) {
         inFeedback = true
         scope.launch { feedback.open(page) }
@@ -70,6 +76,8 @@ fun MainScreen(
     // or Hábitos (her latest feedback gives "O que estás a manter").
     LaunchedEffect(state.tab) {
         when (state.tab) {
+            // Her appointments: the notices of decided requests and her next consult (INU-96).
+            Tab.Home -> booking.loadAppointments()
             Tab.Progress -> evolution.load()
             Tab.Habits -> feedback.load()
             else -> Unit
@@ -81,7 +89,9 @@ fun MainScreen(
             TabPage {
                 NoticeBox(state.notice)
                 when (state.tab) {
-                    Tab.Home -> HomeTab(state, today, ::openFeedback, { on -> scope.launch { home.setReminders(on) } }, { inPrivacy = true }, onSignOut)
+                    Tab.Home -> HomeTab(state, today, ::openFeedback, { on -> scope.launch { home.setReminders(on) } }, { inPrivacy = true }, onSignOut) {
+                        BookingHomeCards(bookingState, zone, onOpen = { inBooking = true }, onSeen = { scope.launch { booking.dismissNotices() } })
+                    }
                     Tab.Nutrition ->
                         if (inPlan) {
                             LinkButton(HomeTexts.NUTRITION_BACK) { inPlan = false }
@@ -192,6 +202,7 @@ private fun ColumnScope.HomeTab(
     setReminders: (Boolean) -> Unit,
     openPrivacy: () -> Unit,
     onSignOut: () -> Unit,
+    booking: @Composable () -> Unit,
 ) {
     val body = LocalBody.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -205,6 +216,7 @@ private fun ColumnScope.HomeTab(
             BasicText(state.dose?.let(ReminderTexts::cardDose) ?: ReminderTexts.CARD_NO_DOSE, style = body.copy(fontSize = 15.sp))
         }
     }
+    booking()
     LinkCard("Como correu a tua semana?", "Feedback da semana") { openFeedback(FeedbackPage.Form) }
     LinkCard("O que estás a manter", "Os comportamentos que estás a conseguir manter") { openFeedback(FeedbackPage.Keeping) }
     if (state.onGlp1 && state.plan?.medicationWeekday != null) {
