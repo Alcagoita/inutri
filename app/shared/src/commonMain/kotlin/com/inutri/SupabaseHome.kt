@@ -7,6 +7,7 @@ import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.storage.storage
 import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -39,7 +40,8 @@ class SupabaseHome(private val client: SupabaseClient) : HomeRepository {
     override suspend fun plans(today: LocalDate): List<PlanRecord> = call {
         val columns = Columns.raw(
             "start_date,end_date,medication_weekday," +
-                "plan_versions(version,status,note_to_patient,plan_meals(name,position,plan_items(grams,foods(name))))",
+                "plan_versions(version,status,note_to_patient," +
+                "plan_meals(id,name,position,time,patient_text,show_nutrition,plan_items(grams,foods(name))))",
         )
         val data = client.from("plans").select(columns) {
             filter {
@@ -47,7 +49,16 @@ class SupabaseHome(private val client: SupabaseClient) : HomeRepository {
                 gte("end_date", today.toString())
             }
         }.data
-        jsonRows(data).mapNotNull(::planRecordOf)
+        val records = jsonRows(data).mapNotNull(::planRecordOf)
+        // The stored values come from plan_meal_values: it gives her only the meals whose values are on (INU-81).
+        val ids = records.flatMap { record -> record.versions.flatMap { version -> version.meals.map { it.id } } }.filter { it.isNotEmpty() }
+        if (ids.isEmpty()) return@call records
+        val values = client.from("plan_meal_values").select(
+            Columns.list("plan_meal_id", "kcal", "protein_g", "carbs_g", "fat_g", "insa_source"),
+        ) {
+            filter { isIn("plan_meal_id", ids) }
+        }.data
+        withMealValues(records, jsonRows(values).mapNotNull(::mealValuesOf).toMap())
     }
 
     override suspend fun documents(): List<PatientDocument> = call {
@@ -106,11 +117,44 @@ fun planRecordOf(row: JsonObject): PlanRecord? {
                 val food = (item["foods"] as? JsonObject)?.string("name") ?: return@mapNotNull null
                 PlanItem(food, grams)
             }
-            PlanMeal(meal.string("name").orEmpty(), (meal["position"] as? JsonPrimitive)?.intOrNull ?: 0, items)
+            PlanMeal(
+                name = meal.string("name").orEmpty(),
+                position = (meal["position"] as? JsonPrimitive)?.intOrNull ?: 0,
+                items = items,
+                id = meal.string("id").orEmpty(),
+                time = meal.string("time")?.let(::timeOf),
+                patientText = meal.string("patient_text"),
+                showNutrition = (meal["show_nutrition"] as? JsonPrimitive)?.booleanOrNull ?: true,
+            )
         }
         PlanVersion(number, version.string("note_to_patient"), meals)
     }
     return PlanRecord(start, end, weekday, versions)
+}
+
+/** "08:00:00" or "08:00" from a time column; null when it cannot be read. */
+private fun timeOf(text: String): LocalTime? = runCatching { LocalTime.parse(text.take(5)) }.getOrNull()
+
+/** A plan_meal_values row: the meal's id and the values stored at publishing. Null without all four values. */
+fun mealValuesOf(row: JsonObject): Pair<String, MealValues>? {
+    val id = row.string("plan_meal_id") ?: return null
+    val values = MealValues(
+        kcal = row.number("kcal") ?: return null,
+        proteinG = row.number("protein_g") ?: return null,
+        carbsG = row.number("carbs_g") ?: return null,
+        fatG = row.number("fat_g") ?: return null,
+        insaSource = (row["insa_source"] as? JsonPrimitive)?.booleanOrNull == true,
+    )
+    return id to values
+}
+
+/** Puts each meal's stored values on it; a meal whose values are off never gets any. */
+fun withMealValues(records: List<PlanRecord>, values: Map<String, MealValues>): List<PlanRecord> = records.map { record ->
+    record.copy(
+        versions = record.versions.map { version ->
+            version.copy(meals = version.meals.map { meal -> if (meal.showNutrition) meal.copy(values = values[meal.id]) else meal })
+        },
+    )
 }
 
 /** A patient_documents row with its library document. */

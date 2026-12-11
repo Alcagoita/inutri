@@ -2,6 +2,7 @@ package com.inutri
 
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.daysUntil
 import kotlin.time.Instant
 
@@ -9,9 +10,33 @@ import kotlin.time.Instant
 // Plan (INU-16): the latest published version of the plan whose dates include today.
 // ---------------------------------------------------------------------------
 
+/** A line of the calculations: never shown in the app (INU-79), kept for the shopping guide and the barcode reader. */
 data class PlanItem(val food: String, val grams: Double)
 
-data class PlanMeal(val name: String, val position: Int, val items: List<PlanItem>)
+/** A meal's values stored when the version was published (INU-81): the patient reads them only when they are on. */
+data class MealValues(
+    val kcal: Double,
+    val proteinG: Double,
+    val carbsG: Double,
+    val fatG: Double,
+    /** At least one food of the meal comes from the INSA table, as imported or edited. */
+    val insaSource: Boolean,
+)
+
+data class PlanMeal(
+    val name: String,
+    val position: Int,
+    val items: List<PlanItem>,
+    /** plan_meals.id: the key of its stored values. */
+    val id: String = "",
+    val time: LocalTime? = null,
+    /** Null: the meal still follows the calculations, and its text is built from them ([mealText]). */
+    val patientText: String? = null,
+    /** False: the professional turned the meal's values off for her. */
+    val showNutrition: Boolean = true,
+    /** Null when the server gives none (turned off, or not stored). */
+    val values: MealValues? = null,
+)
 
 /** One published version of a plan, as the app reads it. */
 data class PlanVersion(val version: Int, val note: String?, val meals: List<PlanMeal>)
@@ -83,8 +108,61 @@ fun dayMonthLabel(day: LocalDate): String = "${day.day} de ${fullMonths[day.mont
 /** 0 = Monday … 6 = Sunday, as plans.medication_weekday. */
 fun weekdayIndex(day: LocalDate): Int = day.dayOfWeek.ordinal - DayOfWeek.MONDAY.ordinal
 
-/** "Iogurte natural, flocos de aveia": the foods of a meal, for the Nutrição summary. No quantities. */
-fun mealSummary(meal: PlanMeal): String = meal.items.joinToString(", ") { it.food }
+// ---------------------------------------------------------------------------
+// The patient plan (INU-79, INU-84): time, name and her text per meal; values only when on; never per food.
+// ---------------------------------------------------------------------------
+
+/** "Peito de frango" becomes "peito de frango" inside a sentence; a first word in capitals ("UHT") stays. */
+private fun inSentence(name: String): String {
+    val text = name.trim()
+    val first = text.split(' ', ',').first()
+    if (first.length > 1 && first == first.uppercase() && first != first.lowercase()) return text
+    return text.replaceFirstChar { it.lowercaseChar() }
+}
+
+/** "100 g de peito de frango", one line per food: the text of a meal that still follows the calculations. */
+fun calculationsText(items: List<PlanItem>): String =
+    items.filter { it.grams > 0 }.joinToString("\n") { "${gramsLabel(it.grams)} de ${inSentence(it.food)}" }
+
+/** The text she reads for a meal: the professional's text, or the one built from the calculations. */
+fun mealText(meal: PlanMeal): String = (meal.patientText ?: calculationsText(meal.items)).trim()
+
+/** "Pão de centeio, queijo fresco": her text on one line, for the Nutrição summary. */
+fun mealSummary(meal: PlanMeal): String =
+    mealText(meal).lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", ")
+
+/** "8h", "10h30", or null: how the app shows a meal's time, as the website and the PDF do. */
+fun timeLabel(time: LocalTime?): String? {
+    time ?: return null
+    return if (time.minute == 0) "${time.hour}h" else "${time.hour}h${time.minute.toString().padStart(2, '0')}"
+}
+
+/** "8h · Pequeno-almoço", or just the name when there is no time. */
+fun mealHeading(meal: PlanMeal): String = listOfNotNull(timeLabel(meal.time), meal.name.trim()).joinToString(" · ")
+
+/** The meal's values she sees: only when the professional left them on and they were stored at publishing. */
+fun shownValues(meal: PlanMeal): MealValues? = if (meal.showNutrition) meal.values else null
+
+/** "450 kcal · proteína 20,0 g · hidratos 50,0 g · gordura 10,0 g": the meal's totals, never per food. */
+fun mealValuesLabel(values: MealValues): String = listOf(
+    "${kotlin.math.round(values.kcal).toLong()} kcal",
+    "proteína ${oneDecimal(values.proteinG)} g",
+    "hidratos ${oneDecimal(values.carbsG)} g",
+    "gordura ${oneDecimal(values.fatG)} g",
+).joinToString(" · ")
+
+/** "20,0", "12,5" (pt-PT decimal comma, always one decimal). */
+private fun oneDecimal(value: Double): String {
+    val tenths = kotlin.math.round(value * 10).toLong()
+    return "${tenths / 10},${kotlin.math.abs(tenths % 10)}"
+}
+
+/** The INSA line goes with the values: only when a meal whose values she sees uses the INSA table. */
+fun showsInsaSource(meals: List<PlanMeal>): Boolean = meals.any { shownValues(it)?.insaSource == true }
+
+/** The source line the INSA table asks for, as the website and the PDF write it (web/src/foods/insa.ts). */
+const val INSA_SOURCE =
+    "Fonte: Base de Dados da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P.- INSA. v 7.1 - 2026"
 
 /** "Olá, Ana": only the first name. */
 fun firstName(name: String?): String? = name?.trim()?.split(Regex("\\s+"))?.firstOrNull()?.ifEmpty { null }

@@ -1,6 +1,7 @@
 package com.inutri
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -195,10 +196,86 @@ class PlanTest {
         assertEquals(DocumentBadge.Updated, documentBadge(documentShelves(listOf(tool)).tools.single()))
     }
 
+    // The patient plan (INU-84) ------------------------------------------
+
+    private val values = MealValues(kcal = 452.4, proteinG = 20.0, carbsG = 50.04, fatG = 12.55, insaSource = true)
+
     @Test
-    fun aMealSummaryListsItsFoodsWithoutQuantities() {
-        val meal = PlanMeal("Almoço", 1, listOf(PlanItem("Peito de frango", 120.0), PlanItem("Arroz integral", 80.0), PlanItem("Brócolos", 100.0)))
-        assertEquals("Peito de frango, Arroz integral, Brócolos", mealSummary(meal))
+    fun theTextIsTheProfessionalsTextWhenSheWroteOne() {
+        val meal = PlanMeal("Almoço", 1, listOf(PlanItem("Peito de frango", 120.0)), patientText = "  Salada de grão com atum\nUma peça de fruta \n")
+        assertEquals("Salada de grão com atum\nUma peça de fruta", mealText(meal))
+        assertEquals("Salada de grão com atum, Uma peça de fruta", mealSummary(meal))
+    }
+
+    @Test
+    fun aMealThatFollowsTheCalculationsReadsQuantityBeforeTheFood() {
+        val meal = PlanMeal("Almoço", 1, listOf(PlanItem("Peito de frango", 120.0), PlanItem("Azeite", 12.5), PlanItem("Leite UHT meio-gordo", 200.0)))
+        assertEquals("120 g de peito de frango\n12,5 g de azeite\n200 g de leite UHT meio-gordo", mealText(meal))
+        assertEquals("120 g de peito de frango, 12,5 g de azeite, 200 g de leite UHT meio-gordo", mealSummary(meal))
+        assertEquals("100 g de UHT magro", calculationsText(listOf(PlanItem("UHT magro", 100.0))))
         assertEquals("", mealSummary(PlanMeal("Lanche", 2, emptyList())))
+    }
+
+    @Test
+    fun timeAndNameAsTheHeadingOfAMeal() {
+        assertEquals("8h", timeLabel(LocalTime(8, 0)))
+        assertEquals("10h30", timeLabel(LocalTime(10, 30)))
+        assertEquals("13h05", timeLabel(LocalTime(13, 5)))
+        assertNull(timeLabel(null))
+        assertEquals("8h · Pequeno-almoço", mealHeading(breakfast.copy(time = LocalTime(8, 0))))
+        assertEquals("Pequeno-almoço", mealHeading(breakfast))
+    }
+
+    @Test
+    fun valuesOnlyWhenTheProfessionalLeftThemOn() {
+        val on = lunch.copy(values = values)
+        assertEquals(values, shownValues(on))
+        assertNull(shownValues(on.copy(showNutrition = false)))
+        assertNull(shownValues(lunch))
+        assertEquals("452 kcal · proteína 20,0 g · hidratos 50,0 g · gordura 12,6 g", mealValuesLabel(values))
+    }
+
+    @Test
+    fun theInsaLineGoesWithTheValuesShown() {
+        val insa = lunch.copy(values = values)
+        val own = breakfast.copy(values = values.copy(insaSource = false))
+        assertEquals(true, showsInsaSource(listOf(own, insa)))
+        assertEquals(false, showsInsaSource(listOf(own, insa.copy(showNutrition = false))))
+        assertEquals(false, showsInsaSource(listOf(own)))
+        assertEquals(false, showsInsaSource(emptyList()))
+    }
+
+    @Test
+    fun readsThePatientPlanOfAMeal() {
+        val row = json(
+            """
+            {"start_date":"2026-09-01","end_date":"2026-12-15","medication_weekday":null,
+             "plan_versions":[{"version":1,"status":"published","note_to_patient":null,
+               "plan_meals":[
+                 {"id":"m1","name":"Pequeno-almoço","position":0,"time":"08:00:00","patient_text":"Papas de aveia","show_nutrition":true,
+                  "plan_items":[{"grams":30,"foods":{"name":"Flocos de aveia"}}]},
+                 {"id":"m2","name":"Lanche","position":1,"time":null,"patient_text":null,"show_nutrition":false,"plan_items":[]}
+               ]}]}
+            """,
+        )
+        val meals = assertNotNull(planRecordOf(row)).versions.single().meals
+        assertEquals(PlanMeal("Pequeno-almoço", 0, listOf(PlanItem("Flocos de aveia", 30.0)), "m1", LocalTime(8, 0), "Papas de aveia", true), meals[0])
+        assertEquals(PlanMeal("Lanche", 1, emptyList(), "m2", null, null, false), meals[1])
+    }
+
+    @Test
+    fun readsStoredValuesAndPutsThemOnlyOnMealsWithValuesOn() {
+        val read = assertNotNull(
+            mealValuesOf(json("""{"plan_meal_id":"m1","kcal":452.4,"protein_g":"20.0","carbs_g":50.04,"fat_g":12.55,"insa_source":true}""")),
+        )
+        assertEquals("m1" to values, read)
+        assertNull(mealValuesOf(json("""{"plan_meal_id":"m3","kcal":null,"protein_g":null,"carbs_g":null,"fat_g":null,"insa_source":null}""")))
+        val record = PlanRecord(
+            day("2026-09-01"), day("2026-12-15"), null,
+            listOf(version(1, null, breakfast.copy(id = "m1"), lunch.copy(id = "m2", showNutrition = false))),
+        )
+        val meals = withMealValues(listOf(record), mapOf("m1" to values, "m2" to values)).single().versions.single().meals
+        assertEquals(values, meals[0].values)
+        assertNull(meals[1].values)
     }
 }
