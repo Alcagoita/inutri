@@ -4,6 +4,13 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 11 de dezembro de 2026 — correção: texto e versão da fonte do INSA (INU-108)
+
+- **Não é uma decisão nova**, é a correção de um texto: o website (`web/src/foods/insa.ts`, desde a INU-9) e a app (INU-84) mostram a fonte «Fonte: Base de Dados da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P.- INSA. v 7.1 - 2026». Os documentos diziam «Tabela da Composição de Alimentos … v 7.0 – 2025», a versão verificada a 1 de dezembro (entrada abaixo, INU-38).
+- **Muda:** o `CLAUDE.md` e os `docs/` passam a usar o texto e a versão que o produto mostra. As entradas antigas abaixo ficam como foram escritas, porque registam o que se decidiu nesse dia.
+- **Continua a valer:** a fonte é obrigatória e visível, com a versão importada, onde há dados do INSA. A versão está num só sítio no código do website (`INSA_TABLE`).
+- **Quem:** Olegário Nascimento pediu a correção.
+
 ## 8 de dezembro de 2026 — agenda, marcações pela app, lista de espera e página pública (INU-93)
 
 - **Decisão (primeira versão, por fases):**
@@ -207,7 +214,7 @@ As mais recentes ficam no topo.
 ## 1 de dezembro de 2026 — tabela do INSA (INU-38)
 
 - **Decisão:** importar **já** a Tabela da Composição de Alimentos (TCA) do INSA, **versão 7.0 (2025)**, sem custos e sem autorização prévia, para a nutricionista calcular os planos. Substitui a condição «confirmar a licença da tabela do INSA antes de a importar» (INU-4).
-  - **A fonte é obrigatória e fica visível**, com a versão importada, sempre que os dados do INSA são usados: na base de alimentos do website; na folha do plano, quando o plano tem alimentos do INSA; no ecrã do plano da app, quando o plano tem alimentos do INSA e a app mostra valores nutricionais. Texto: «Fonte: Tabela da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P. – INSA. v 7.0 – 2025».
+  - **A fonte é obrigatória e fica visível**, com a versão importada, sempre que os dados do INSA são usados: na base de alimentos do website; na folha do plano, quando o plano tem alimentos do INSA; no ecrã do plano da app, quando o plano tem alimentos do INSA e a app mostra valores nutricionais. Texto: «Fonte: Base de Dados da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P.- INSA. v 7.1 - 2026».
   - Planos só com alimentos próprios (`manual`) não mostram a linha do INSA.
   - Alimentos com valores copiados da TCA continuam a ser dados do INSA, mesmo que entrem um a um. A origem de cada alimento fica registada.
   - A nutricionista também pode importar as suas próprias tabelas em Excel como alimentos `manual`.
