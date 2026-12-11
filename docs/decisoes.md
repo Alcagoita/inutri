@@ -4,6 +4,13 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 11 de dezembro de 2026 — correção: texto e versão da fonte do INSA (INU-108)
+
+- **Não é uma decisão nova**, é a correção de um texto: o website (`web/src/foods/insa.ts`, desde a INU-9) e a app (INU-84) mostram a fonte «Fonte: Base de Dados da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P.- INSA. v 7.1 - 2026». Os documentos diziam «Tabela da Composição de Alimentos … v 7.0 – 2025», a versão verificada a 1 de dezembro (entrada abaixo, INU-38).
+- **Muda:** o `CLAUDE.md` e os `docs/` passam a usar o texto e a versão que o produto mostra. As entradas antigas abaixo ficam como foram escritas, porque registam o que se decidiu nesse dia.
+- **Continua a valer:** a fonte é obrigatória e visível, com a versão importada, onde há dados do INSA. A versão está num só sítio no código do website (`INSA_TABLE`).
+- **Quem:** Olegário Nascimento pediu a correção.
+
 ## 10 de dezembro de 2026 — anamnese por secções, dia alimentar habitual e questionário antes da primeira consulta (INU-100)
 
 - **Decisão (primeira versão):**
@@ -23,13 +30,6 @@ As mais recentes ficam no topo.
 - **Continua a valer:** nenhuma recomendação médica. A secção de medicação é o que a paciente conta e a nutricionista anota; as doses de GLP-1 continuam a ser registadas à parte pela nutricionista (`doses`). Os emails nunca levam dados de saúde nem o nome.
 - **Modelo de dados:** tabelas `anamnesis_sections`, `usual_day_meals`, `intake_requests` e `intake_responses`, funções do servidor para o questionário, e a revisão rápida em `clinical_notes` (ver [modelo-de-dados.md](modelo-de-dados.md), "Anamnesis and pre-consult questionnaire").
 - **Tarefas:** INU-100 (esta decisão e o modelo de dados), INU-101 (base de dados, migração no `inutri-web`), INU-102 (website: anamnese na ficha clínica), INU-103 (website: questionário por email e página do link), INU-104 (app: questionário), INU-105 (website: dia habitual na folha do plano e revisão rápida nas consultas).
-
-## 11 de dezembro de 2026 — correção: texto e versão da fonte do INSA (INU-108)
-
-- **Não é uma decisão nova**, é a correção de um texto: o website (`web/src/foods/insa.ts`, desde a INU-9) e a app (INU-84) mostram a fonte «Fonte: Base de Dados da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P.- INSA. v 7.1 - 2026». Os documentos diziam «Tabela da Composição de Alimentos … v 7.0 – 2025», a versão verificada a 1 de dezembro (entrada abaixo, INU-38).
-- **Muda:** o `CLAUDE.md` e os `docs/` passam a usar o texto e a versão que o produto mostra. As entradas antigas abaixo ficam como foram escritas, porque registam o que se decidiu nesse dia.
-- **Continua a valer:** a fonte é obrigatória e visível, com a versão importada, onde há dados do INSA. A versão está num só sítio no código do website (`INSA_TABLE`).
-- **Quem:** Olegário Nascimento pediu a correção.
 
 ## 8 de dezembro de 2026 — agenda, marcações pela app, lista de espera e página pública (INU-93)
 
