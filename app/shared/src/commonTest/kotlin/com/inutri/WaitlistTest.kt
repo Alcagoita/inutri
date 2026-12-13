@@ -31,8 +31,8 @@ class WaitlistTest {
     @Test
     fun theListIsSuggestedOnlyWhenTheFirstTimeIsFar() {
         assertTrue(firstTimeIsFar(emptyList(), today, lisbon))
-        assertFalse(firstTimeIsFar(listOf(slot("2026-12-23T10:00:00Z")), today, lisbon))
-        assertTrue(firstTimeIsFar(listOf(slot("2026-12-24T10:00:00Z")), today, lisbon))
+        assertFalse(firstTimeIsFar(listOf(slot("2026-12-30T10:00:00Z")), today, lisbon))
+        assertTrue(firstTimeIsFar(listOf(slot("2026-12-31T10:00:00Z")), today, lisbon))
         // The earliest time counts, whatever the order.
         assertFalse(firstTimeIsFar(listOf(slot("2027-01-20T10:00:00Z"), slot("2026-12-12T10:00:00Z")), today, lisbon))
     }

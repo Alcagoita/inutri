@@ -66,8 +66,8 @@ fun offeredTime(entry: WaitlistEntry, appointments: List<Appointment>, now: Inst
 fun openOffers(entries: List<WaitlistEntry>, appointments: List<Appointment>, now: Instant): List<WaitlistEntry> =
     entries.filter { offeredTime(it, appointments, now) != null }.sortedBy { it.offeredStartsAt }
 
-/** How many days away the first free time must be for the app to suggest the waiting list. */
-const val WAITLIST_FAR_DAYS = 14
+/** How many days away the first free time must be for the app to suggest the waiting list (decided 13 December 2026). */
+const val WAITLIST_FAR_DAYS = 21
 
 /** True when there is no free time, or the first one is [WAITLIST_FAR_DAYS] or more days away. */
 fun firstTimeIsFar(slots: List<FreeSlot>, today: LocalDate, zone: TimeZone): Boolean {

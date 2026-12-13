@@ -4,6 +4,13 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 13 de dezembro de 2026 — quando a app sugere a lista de espera (INU-97)
+
+- **Decisão:** ao marcar uma consulta, a app mostra "Avisa-me se abrir uma vaga mais cedo" quando a primeira vaga está **a 21 dias ou mais**, ou quando não há nenhuma vaga.
+- **Quem:** Inês Nascimento.
+- **Porquê:** a INU-97 dizia "se a primeira vaga for longe", sem um número.
+- **Continua a valer:** as regras da lista de espera da INU-93 (8 de dezembro, abaixo).
+
 ## 11 de dezembro de 2026 — correção: texto e versão da fonte do INSA (INU-108)
 
 - **Não é uma decisão nova**, é a correção de um texto: o website (`web/src/foods/insa.ts`, desde a INU-9) e a app (INU-84) mostram a fonte «Fonte: Base de Dados da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P.- INSA. v 7.1 - 2026». Os documentos diziam «Tabela da Composição de Alimentos … v 7.0 – 2025», a versão verificada a 1 de dezembro (entrada abaixo, INU-38).
