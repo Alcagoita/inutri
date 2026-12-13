@@ -13,7 +13,7 @@ import kotlinx.serialization.json.put
 import kotlin.time.Instant
 
 /*
- * The waiting list (INU-97, decided in INU-93). When the first free time is far away, she asks to be told if an
+ * The waiting list (INU-97, decided in INU-93). Whatever the first free time, she can ask to be told if an
  * earlier one opens, for one consult type and before a date. The server offers a time to the first in line; she
  * requests it like any other time (the professional still approves) or leaves the list. The app never offers or
  * books by itself. Notices carry day and time only, never health data.
@@ -66,26 +66,17 @@ fun offeredTime(entry: WaitlistEntry, appointments: List<Appointment>, now: Inst
 fun openOffers(entries: List<WaitlistEntry>, appointments: List<Appointment>, now: Instant): List<WaitlistEntry> =
     entries.filter { offeredTime(it, appointments, now) != null }.sortedBy { it.offeredStartsAt }
 
-/** How many days away the first free time must be for the app to suggest the waiting list (decided 13 December 2026). */
-const val WAITLIST_FAR_DAYS = 21
-
-/** True when there is no free time, or the first one is [WAITLIST_FAR_DAYS] or more days away. */
-fun firstTimeIsFar(slots: List<FreeSlot>, today: LocalDate, zone: TimeZone): Boolean {
-    val first = firstDay(slots, zone) ?: return true
-    return first >= today + DatePeriod(days = WAITLIST_FAR_DAYS)
-}
-
 private fun firstDay(slots: List<FreeSlot>, zone: TimeZone): LocalDate? =
     slots.minOfOrNull { it.startsAt }?.toLocalDateTime(zone)?.date
 
 /**
  * The dates she can choose from ("antes de …"): some weeks from today, never past the first free time, which is
- * itself the last choice. The last one is the widest.
+ * itself the last choice. The last one is the widest. With a free time today, "antes de" tomorrow: still today.
  */
 fun untilChoices(slots: List<FreeSlot>, today: LocalDate, zone: TimeZone): List<LocalDate> {
-    val first = firstDay(slots, zone)
     val weeks = listOf(1, 2, 3, 4, 6, 8).map { today + DatePeriod(days = it * 7) }
-    return if (first == null) weeks else weeks.filter { it < first } + first
+    val last = maxOf(firstDay(slots, zone) ?: return weeks, today + DatePeriod(days = 1))
+    return weeks.filter { it < last } + last
 }
 
 /** A waitlist row with its embedded consult type name. */

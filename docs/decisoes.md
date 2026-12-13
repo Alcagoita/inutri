@@ -4,19 +4,17 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
-## 13 de dezembro de 2026 — uma vaga oferecida da lista de espera não tem prazo de resposta (INU-97)
+## 13 de dezembro de 2026 — lista de espera: quando aparece, prazo da oferta e recusa (INU-97)
 
-- **Decisão:** por agora, uma vaga oferecida não tem prazo de resposta. A oferta vale até a hora passar, ser ocupada ou fechar, ou até a paciente sair da lista.
-- **Quem:** Inês Nascimento.
-- **Porquê:** a oferta não reserva a hora, que continua livre para quem a pedir primeiro.
-- **Continua a valer:** as regras da lista de espera da INU-93 (8 de dezembro, abaixo).
-
-## 13 de dezembro de 2026 — quando a app sugere a lista de espera (INU-97)
-
-- **Decisão:** ao marcar uma consulta, a app mostra "Avisa-me se abrir uma vaga mais cedo" quando a primeira vaga está **a 21 dias ou mais**, ou quando não há nenhuma vaga.
-- **Quem:** Inês Nascimento.
-- **Porquê:** a INU-97 dizia "se a primeira vaga for longe", sem um número.
-- **Continua a valer:** as regras da lista de espera da INU-93 (8 de dezembro, abaixo).
+- **Decisão:**
+  1. **A app mostra sempre "Avisa-me se abrir uma vaga mais cedo"** a quem ainda não está na lista desse tipo de consulta, seja qual for a primeira vaga. Não há um número mínimo de dias: é a paciente que decide.
+  2. **A paciente tem 24 horas para responder a uma vaga oferecida.** Depois disso, a vaga passa à seguinte da lista.
+  3. **Recusar uma vaga não tira a paciente da lista:** mantém o lugar e recebe a próxima vaga que abrir.
+- **Quem:** Inês Nascimento. Estas respostas substituem as que deu antes, no mesmo dia (21 dias; sem prazo, por agora).
+- **Porquê:** a paciente pode querer uma vaga mais cedo mesmo que a agenda já permita marcar.
+- **Muda:** a INU-97 dizia "se a primeira vaga for longe"; deixa de haver essa condição.
+- **Continua a valer:** as regras da lista de espera da INU-93 (8 de dezembro, abaixo). O pedido continua a precisar de aprovação.
+- **Modelo de dados:** o prazo e a recusa entram em [modelo-de-dados.md](modelo-de-dados.md), "Waitlist rules", num pull request próprio, antes da migração e do botão de recusar na app.
 
 ## 11 de dezembro de 2026 — correção: texto e versão da fonte do INSA (INU-108)
 

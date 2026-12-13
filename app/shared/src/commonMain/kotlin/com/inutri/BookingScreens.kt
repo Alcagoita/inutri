@@ -137,12 +137,12 @@ private fun MyWaitlist(state: BookingUiState, zone: TimeZone, go: (suspend Booki
     }
 }
 
-/** "Avisa-me se abrir uma vaga mais cedo" (INU-97): shows when the first free time is far and she is not on the list yet. */
+/** "Avisa-me se abrir uma vaga mais cedo" (INU-97): always shows while she is not on the list of this type yet. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun JoinWaitlist(state: BookingUiState, type: ConsultType, zone: TimeZone, go: (suspend BookingController.() -> Unit) -> Unit) {
     val today = Clock.System.now().toLocalDateTime(zone).date
-    if (openEntries(state.waitlist).any { it.consultTypeId == type.id } || !firstTimeIsFar(state.slots, today, zone)) return
+    if (openEntries(state.waitlist).any { it.consultTypeId == type.id }) return
     val choices = untilChoices(state.slots, today, zone)
     var asking by remember(type.id) { mutableStateOf(false) }
     var until by remember(type.id, choices) { mutableStateOf(choices.last()) }

@@ -29,15 +29,6 @@ class WaitlistTest {
         Appointment("a1", at, at + 1.hours, status, decidedAt = decidedAt)
 
     @Test
-    fun theListIsSuggestedOnlyWhenTheFirstTimeIsFar() {
-        assertTrue(firstTimeIsFar(emptyList(), today, lisbon))
-        assertFalse(firstTimeIsFar(listOf(slot("2026-12-30T10:00:00Z")), today, lisbon))
-        assertTrue(firstTimeIsFar(listOf(slot("2026-12-31T10:00:00Z")), today, lisbon))
-        // The earliest time counts, whatever the order.
-        assertFalse(firstTimeIsFar(listOf(slot("2027-01-20T10:00:00Z"), slot("2026-12-12T10:00:00Z")), today, lisbon))
-    }
-
-    @Test
     fun theDatesToChooseNeverPassTheFirstFreeTime() {
         assertEquals(
             listOf("2026-12-17", "2026-12-24", "2026-12-29").map(::day),
@@ -45,6 +36,9 @@ class WaitlistTest {
         )
         assertEquals(listOf("2026-12-17", "2026-12-24").map(::day), untilChoices(listOf(slot("2026-12-24T10:00:00Z")), today, lisbon))
         assertEquals(day("2027-02-04"), untilChoices(emptyList(), today, lisbon).last())
+        // The list is always offered, so there is always a date still to come, even with a free time tomorrow or today.
+        assertEquals(listOf(day("2026-12-11")), untilChoices(listOf(slot("2026-12-11T10:00:00Z")), today, lisbon))
+        assertEquals(listOf(day("2026-12-11")), untilChoices(listOf(slot("2026-12-10T15:00:00Z")), today, lisbon))
     }
 
     @Test
