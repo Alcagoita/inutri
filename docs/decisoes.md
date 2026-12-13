@@ -4,6 +4,13 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 13 de dezembro de 2026 — uma vaga oferecida da lista de espera não tem prazo de resposta (INU-97)
+
+- **Decisão:** por agora, uma vaga oferecida não tem prazo de resposta. A oferta vale até a hora passar, ser ocupada ou fechar, ou até a paciente sair da lista.
+- **Quem:** Inês Nascimento.
+- **Porquê:** a oferta não reserva a hora, que continua livre para quem a pedir primeiro.
+- **Continua a valer:** as regras da lista de espera da INU-93 (8 de dezembro, abaixo).
+
 ## 13 de dezembro de 2026 — quando a app sugere a lista de espera (INU-97)
 
 - **Decisão:** ao marcar uma consulta, a app mostra "Avisa-me se abrir uma vaga mais cedo" quando a primeira vaga está **a 21 dias ou mais**, ou quando não há nenhuma vaga.
