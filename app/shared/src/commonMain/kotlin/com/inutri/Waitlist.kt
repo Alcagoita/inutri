@@ -14,8 +14,9 @@ import kotlin.time.Instant
 
 /*
  * The waiting list (INU-97, decided in INU-93). Whatever the first free time, she can ask to be told if an
- * earlier one opens, for one consult type and before a date. The server offers a time to the first in line; she
- * requests it like any other time (the professional still approves) or leaves the list. The app never offers or
+ * earlier one opens, for one consult type and before a date. The server offers a time to everyone it fits
+ * at once, and the first to request it gets it, like any other time (the professional still approves). An offer holds
+ * nothing: whoever does not request it stays on the list. The app never offers or
  * books by itself. Notices carry day and time only, never health data.
  */
 
@@ -114,11 +115,11 @@ object WaitlistTexts {
     const val WAITING = "Avisamos-te aqui e por email se abrir uma vaga."
     const val DATE_PASSED = "Esta data já passou. Se quiseres, sai da lista e entra outra vez com uma nova data."
     const val OFFER_TITLE = "Abriu uma vaga mais cedo"
-    const val OFFER_HOW = "Se te der jeito, pede esta hora. A tua nutricionista confirma o pedido."
-    const val OFFER_GONE = "Esta vaga já não está livre."
+    const val OFFER_HOW = "Avisámos toda a lista de espera: a hora é de quem a pedir primeiro. A tua nutricionista confirma o pedido. Se não te der jeito, não precisas de fazer nada."
+    const val OFFER_GONE = "Esta vaga já não está livre. Continuas na lista de espera e avisamos-te da próxima."
     const val OFFER_SEE = "Ver a vaga"
     const val LEAVE = "Sair da lista de espera"
-    const val LEAVE_ASK = "Sair da lista de espera? Se entrares outra vez, ficas no fim da lista."
+    const val LEAVE_ASK = "Sair da lista de espera? Deixamos de te avisar quando abrir uma vaga."
     const val LEAVE_YES = "Sim, sair"
     const val LEFT = "Saíste da lista de espera."
     const val LEAVE_FAILED = "Não conseguimos tirar-te da lista de espera. Verifica a internet e tenta outra vez."

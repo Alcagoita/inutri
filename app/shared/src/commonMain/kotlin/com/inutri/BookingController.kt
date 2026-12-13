@@ -236,7 +236,7 @@ class BookingController(
     /** First tap on "Sair da lista de espera": asks to confirm. */
     fun askLeave(entryId: String?) = _state.update { it.copy(leaving = entryId, cancelling = null, chosen = null, notice = null) }
 
-    /** Leaves the list she confirmed. A time offered to her goes to the next in line (the server does that). */
+    /** Leaves the list she confirmed. */
     suspend fun leaveWaitlist() {
         val id = _state.value.leaving ?: return
         changeWaitlist(WaitlistTexts.LEFT, WaitlistTexts.LEAVE_FAILED) { it.leaveWaitlist(id) }

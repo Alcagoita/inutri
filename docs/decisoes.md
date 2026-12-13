@@ -4,17 +4,18 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
-## 13 de dezembro de 2026 — lista de espera: quando aparece, prazo da oferta e recusa (INU-97)
+## 13 de dezembro de 2026 — lista de espera: aparece sempre, e uma vaga avisa todas (INU-97)
 
 - **Decisão:**
   1. **A app mostra sempre "Avisa-me se abrir uma vaga mais cedo"** a quem ainda não está na lista desse tipo de consulta, seja qual for a primeira vaga. Não há um número mínimo de dias: é a paciente que decide.
-  2. **A paciente tem 24 horas para responder a uma vaga oferecida.** Depois disso, a vaga passa à seguinte da lista.
-  3. **Recusar uma vaga não tira a paciente da lista:** mantém o lugar e recebe a próxima vaga que abrir.
-- **Quem:** Inês Nascimento. Estas respostas substituem as que deu antes, no mesmo dia (21 dias; sem prazo, por agora).
-- **Porquê:** a paciente pode querer uma vaga mais cedo mesmo que a agenda já permita marcar.
-- **Muda:** a INU-97 dizia "se a primeira vaga for longe"; deixa de haver essa condição.
-- **Continua a valer:** as regras da lista de espera da INU-93 (8 de dezembro, abaixo). O pedido continua a precisar de aprovação.
-- **Modelo de dados:** o prazo e a recusa entram em [modelo-de-dados.md](modelo-de-dados.md), "Waitlist rules", num pull request próprio, antes da migração e do botão de recusar na app.
+  2. **Quando abre uma vaga, são avisadas ao mesmo tempo todas as pacientes da lista a quem ela serve** (o mesmo tipo de consulta, antes da data que cada uma indicou). **A primeira a pedir fica com a vaga**; as outras continuam na lista e são avisadas da próxima.
+  3. Deixa de haver vez na lista. Uma vaga não fica reservada, não tem prazo de resposta e não é preciso recusá-la: basta não a pedir.
+  4. Só recebe estes avisos quem se inscreveu na lista de espera.
+- **Quem:** Inês Nascimento. Substitui as respostas que deu antes, no mesmo dia (21 dias; sem prazo; 24 horas para responder e recusar sem perder o lugar).
+- **Porquê:** a paciente pode querer uma vaga mais cedo mesmo que a agenda já permita marcar. Avisar todas é mais simples e preenche as vagas mais depressa; em troca, a ordem de entrada deixa de dar prioridade.
+- **Muda:** o ponto 6 da decisão da INU-93 (8 de dezembro, abaixo), que avisava só a primeira da lista. Também deixa de haver a condição "se a primeira vaga for longe" da INU-97.
+- **Continua a valer:** o pedido precisa da aprovação da nutricionista; se o recusar, as restantes são avisadas outra vez. A nutricionista pode oferecer uma vaga à mão a uma só paciente, e isso também não a reserva. Avisos só na app e por email, sem dados de saúde.
+- **Modelo de dados:** [modelo-de-dados.md](modelo-de-dados.md), "Waitlist rules", num pull request próprio, antes da migração. Sem tabelas nem campos novos.
 
 ## 11 de dezembro de 2026 — correção: texto e versão da fonte do INSA (INU-108)
 
