@@ -20,6 +20,27 @@ As mais recentes ficam no topo.
 - **Modelo de dados:** `foods.food_group`, que toma o lugar de `foods.section`; tabelas `product_supermarkets` e `plan_shopping_groups` (ver [modelo-de-dados.md](modelo-de-dados.md), "Foods and products" e "Shopping list").
 - **Tarefas:** INU-110 (esta decisão e o modelo de dados), INU-111 (base de dados, migração no `inutri-web`), INU-112 (website: grupos na base de alimentos e lista de compras), INU-20 (app: guia de compras), INU-21 (app: leitor de código de barras).
 
+## 13 de dezembro de 2026 — metas de seis micronutrientes na folha do plano, com valores de referência fixos (INU-109)
+
+- **Decisão:** no topo da folha do plano, ao lado das somas do dia, o website mostra as metas de **fibra, cálcio, ferro, sódio, açúcares e gordura saturada**, com a diferença para cada meta. As metas são **valores de referência fixos**, iguais para todas as pacientes, exceto onde a referência depende do sexo ou da idade:
+
+  | Nutriente | Referência para adultos | Tipo | Fonte |
+  | --- | --- | --- | --- |
+  | Fibra | 25 g/dia | mínimo | EFSA |
+  | Cálcio | 1000 mg/dia (18 a 24 anos) · 950 mg/dia (25 anos ou mais) | mínimo | EFSA |
+  | Ferro | 16 mg/dia (mulheres com menos de 50 anos) · 11 mg/dia (homens, e mulheres com 50 anos ou mais) | mínimo | EFSA |
+  | Sódio | 2 g/dia | máximo | EFSA |
+  | Açúcares | menos de 10 % da energia do plano | máximo | OMS |
+  | Gordura saturada | menos de 10 % da energia do plano | máximo | OMS |
+
+- **Sexo e idade** vêm da ficha clínica. Se faltarem, o website mostra o valor mais exigente e diz o que falta.
+- **Açúcares:** a base de alimentos guarda os açúcares **totais**; a referência da OMS é para açúcares **livres**. O website diz isto junto à meta.
+- **Só para a nutricionista, no website:** nunca no plano da paciente, na app nem no PDF. Nunca a vermelho.
+- **Quem:** Inês Nascimento. Confirma os valores na revisão do pull request do website.
+- **Porquê:** completa o ponto 5 da decisão de 7 de dezembro (INU-86), que deixou as metas de micronutrientes para uma decisão nova: com a meta ao lado da soma, a nutricionista vê logo o que falta no plano.
+- **Muda:** o ponto 5 da INU-86 ("sem metas por agora") deixa de valer. Os valores estão num só sítio do código do website (`web/src/plans/microTargets.ts`).
+- **Limite conhecido:** a base de alimentos ainda não guarda **ferro nem sódio**. Para esses dois, o website mostra a meta e diz que não há dados para a soma do dia. A soma entra na [INU-113](https://olegarioncnascimento.atlassian.net/browse/INU-113).
+
 ## 11 de dezembro de 2026 — correção: texto e versão da fonte do INSA (INU-108)
 
 - **Não é uma decisão nova**, é a correção de um texto: o website (`web/src/foods/insa.ts`, desde a INU-9) e a app (INU-84) mostram a fonte «Fonte: Base de Dados da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P.- INSA. v 7.1 - 2026». Os documentos diziam «Tabela da Composição de Alimentos … v 7.0 – 2025», a versão verificada a 1 de dezembro (entrada abaixo, INU-38).
