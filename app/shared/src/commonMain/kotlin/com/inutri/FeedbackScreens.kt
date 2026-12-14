@@ -160,7 +160,7 @@ private fun ChipRow(options: List<Pair<String, String>>, picked: Set<String>, sm
 }
 
 @Composable
-private fun TextArea(value: String, onChange: (String) -> Unit) {
+internal fun TextArea(value: String, onChange: (String) -> Unit) {
     BasicTextField(
         value = value,
         onValueChange = { onChange(it.take(1000)) },
