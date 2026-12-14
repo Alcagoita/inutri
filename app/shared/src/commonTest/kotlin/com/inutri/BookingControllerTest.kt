@@ -1,6 +1,7 @@
 package com.inutri
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -23,6 +24,10 @@ private class FakeBooking : BookingRepository {
     val cancelled = mutableListOf<String>()
     val seen = mutableListOf<String>()
     var slotsAsked: Pair<Instant, Instant>? = null
+    val waitlist = mutableListOf<WaitlistEntry>()
+    val joined = mutableListOf<Triple<String, String, LocalDate>>()
+    val left = mutableListOf<String>()
+    var failWaitlistChange = false
 
     override suspend fun patientId(): String? = "p1"
     override suspend fun consultTypes(): List<ConsultType> {
@@ -52,6 +57,17 @@ private class FakeBooking : BookingRepository {
     }
     override suspend fun markSeen(appointmentIds: List<String>, at: Instant) {
         seen += appointmentIds
+    }
+    override suspend fun waitlist(): List<WaitlistEntry> = waitlist.toList()
+    override suspend fun joinWaitlist(patientId: String, typeId: String, until: LocalDate) {
+        if (failWaitlistChange) throw HomeException()
+        joined += Triple(patientId, typeId, until)
+        waitlist += WaitlistEntry("w1", typeId, until, WaitlistStatus.Waiting)
+    }
+    override suspend fun leaveWaitlist(entryId: String) {
+        if (failWaitlistChange) throw HomeException()
+        left += entryId
+        waitlist.removeAll { it.id == entryId }
     }
 }
 
@@ -171,6 +187,94 @@ class BookingControllerTest {
         assertTrue(bookingNotices(booking.state.value.appointments).isEmpty())
         booking.dismissNotices()
         assertEquals(listOf("a1"), fake.seen)
+    }
+
+    private val offered = Instant.parse("2026-12-14T10:00:00Z")
+    private fun withOffer() = FakeBooking().apply {
+        waitlist += WaitlistEntry("w1", "t1", LocalDate.parse("2026-12-30"), WaitlistStatus.Offered, "Seguimento", now, offered)
+    }
+
+    @Test
+    fun sheJoinsTheWaitingListOfTheChosenType() = runTest {
+        val fake = FakeBooking()
+        val booking = controller(fake)
+        booking.open()
+        val until = LocalDate.parse("2026-12-30")
+        booking.joinWaitlist(until)
+        assertEquals(listOf(Triple("p1", "t1", until)), fake.joined)
+        assertEquals(WaitlistStatus.Waiting, booking.state.value.waitlist.single().status)
+        assertEquals(Notice(WaitlistTexts.JOINED, false), booking.state.value.notice)
+    }
+
+    @Test
+    fun sheLeavesTheWaitingListAfterConfirming() = runTest {
+        val fake = withOffer()
+        val booking = controller(fake)
+        booking.open()
+        booking.leaveWaitlist() // nothing asked yet
+        assertTrue(fake.left.isEmpty())
+        booking.askLeave("w1")
+        booking.leaveWaitlist()
+        assertEquals(listOf("w1"), fake.left)
+        assertTrue(booking.state.value.waitlist.isEmpty())
+        assertTrue(booking.state.value.offers.isEmpty())
+        assertNull(booking.state.value.leaving)
+        assertEquals(WaitlistTexts.LEFT, booking.state.value.notice?.text)
+    }
+
+    @Test
+    fun waitingListProblemsAreExplained() = runTest {
+        val fake = withOffer().apply { failWaitlistChange = true }
+        val booking = controller(fake)
+        booking.open()
+        booking.joinWaitlist(LocalDate.parse("2026-12-30"))
+        assertEquals(Notice(WaitlistTexts.JOIN_FAILED, true), booking.state.value.notice)
+        booking.askLeave("w1")
+        booking.leaveWaitlist()
+        assertEquals(Notice(WaitlistTexts.LEAVE_FAILED, true), booking.state.value.notice)
+        assertEquals(1, booking.state.value.waitlist.size)
+    }
+
+    @Test
+    fun anOfferedTimeShowsWithItsPlaceAndIsRequestedLikeAnyOther() = runTest {
+        val fake = withOffer()
+        val booking = controller(fake)
+        booking.loadAppointments()
+        assertEquals(listOf("w1"), openOffers(booking.state.value.waitlist, booking.state.value.appointments, now).map { it.id })
+        booking.open()
+        val slot = booking.state.value.offers.getValue("w1").single()
+        assertEquals(offered, slot.startsAt)
+        booking.requestOffer("w1", slot)
+        val state = booking.state.value
+        assertEquals(listOf("p1" to slot), fake.requested)
+        assertEquals(AppointmentStatus.Requested, state.appointments.single().status)
+        assertTrue(openOffers(state.waitlist, state.appointments, now).isEmpty())
+        assertEquals(Notice(BookingTexts.REQUESTED, false), state.notice)
+    }
+
+    @Test
+    fun anOfferedTimeTakenMeanwhileIsExplained() = runTest {
+        val fake = withOffer()
+        val booking = controller(fake)
+        booking.open()
+        fake.taken = true
+        booking.requestOffer("w1", booking.state.value.offers.getValue("w1").single())
+        assertTrue(fake.requested.isEmpty())
+        assertTrue(booking.state.value.offers.getValue("w1").isEmpty())
+        assertEquals(Notice(WaitlistTexts.OFFER_GONE, true), booking.state.value.notice)
+    }
+
+    @Test
+    fun cancellingTheRequestOpensTheOfferAgain() = runTest {
+        val fake = withOffer()
+        val booking = controller(fake)
+        booking.open()
+        val slot = booking.state.value.offers.getValue("w1").single()
+        booking.requestOffer("w1", slot)
+        fake.slots += slot // the time is free again on the server
+        booking.askCancel("new")
+        booking.cancel()
+        assertEquals(listOf(slot), booking.state.value.offers["w1"])
     }
 
     @Test

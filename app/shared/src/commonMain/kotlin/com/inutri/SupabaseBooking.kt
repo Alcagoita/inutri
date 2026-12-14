@@ -8,6 +8,7 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.postgrest.rpc
 import kotlinx.coroutines.CancellationException
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -75,6 +76,35 @@ class SupabaseBooking(private val client: SupabaseClient) : BookingRepository {
         if (appointmentIds.isNotEmpty()) {
             client.from("appointments").update(buildJsonObject { put("patient_seen_at", at.toString()) }) {
                 filter { isIn("id", appointmentIds) }
+            }
+        }
+        Unit
+    }
+
+    override suspend fun waitlist(): List<WaitlistEntry> = call {
+        val columns = Columns.raw("id,consult_type_id,until_date,status,offered_at,offered_starts_at,consult_types(name)")
+        val data = client.from("waitlist").select(columns) {
+            filter { isIn("status", listOf(WaitlistStatus.Waiting.db, WaitlistStatus.Offered.db)) }
+            order("created_at", Order.ASCENDING)
+        }.data
+        jsonRows(data).mapNotNull(::waitlistEntryOf)
+    }
+
+    override suspend fun joinWaitlist(patientId: String, typeId: String, until: LocalDate) = call {
+        try {
+            client.from("waitlist").insert(newWaitlistRow(patientId, typeId, until))
+        } catch (e: PostgrestRestException) {
+            // One open row per patient and type (23505): she is already on the list, for example from another phone.
+            if (e.code != "23505") throw e
+        }
+        Unit
+    }
+
+    override suspend fun leaveWaitlist(entryId: String) = call {
+        client.from("waitlist").update(buildJsonObject { put("status", WaitlistStatus.Left.db) }) {
+            filter {
+                eq("id", entryId)
+                isIn("status", listOf(WaitlistStatus.Waiting.db, WaitlistStatus.Offered.db))
             }
         }
         Unit
