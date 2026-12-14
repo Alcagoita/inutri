@@ -68,10 +68,32 @@ Decided by Inês Nascimento on 10 December 2026 (docs/decisoes.md). The anamnesi
 
 | Table | Fields | Notes |
 |---|---|---|
-| `foods` | `id`, `name`, `section` (`fruta` · `legumes` · `cereais` · `laticinios` · `carne_peixe_ovos` · `leguminosas` · `gorduras` · `bebidas` · `outros`), `source` (`insa` · `edited` · `manual`), `insa_code` (nullable), and per 100 g: `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fibre_g`, plus `sugars_g` (part of `carbs_g`), `saturated_fat_g` (part of `fat_g`) and `calcium_mg` (nullable: null = not known, never 0) | Editing an INSA food sets `source = edited`. No AI suggestions in the first version. Sugars, saturated fat and calcium added 1 December 2026 (INU-41). |
-| `food_supermarkets` | `food_id`, `supermarket` (`continente` · `pingo_doce` · `lidl` · `aldi` · `mercadona` · `auchan` · `intermarche`) | Marked by hand by the professional. |
+| `foods` | `id`, `name`, `section` (`fruta` · `legumes` · `cereais` · `laticinios` · `carne_peixe_ovos` · `leguminosas` · `gorduras` · `bebidas` · `outros`; being replaced by `food_group`, see below), `food_group` (nullable: null = not classified yet; see "Food groups" below), `source` (`insa` · `edited` · `manual`), `insa_code` (nullable), and per 100 g: `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fibre_g`, plus `sugars_g` (part of `carbs_g`), `saturated_fat_g` (part of `fat_g`) and `calcium_mg` (nullable: null = not known, never 0) | Editing an INSA food sets `source = edited`. No AI suggestions in the first version. Sugars, saturated fat and calcium added 1 December 2026 (INU-41). |
+| `food_supermarkets` | `food_id`, `supermarket` (`continente` · `pingo_doce` · `lidl` · `aldi` · `mercadona` · `auchan` · `intermarche`) | Marked by hand by the professional. In the shopping guide they are suggestions inside the food's group, never a filter of the list (INU-110). |
 | `products` | `barcode` (PK), `name`, `food_id` (nullable) → foods, `status` (`linked` · `pending`), `linked_at` | A barcode is a specific product linked to a generic food. `pending` = scanned by a patient, waiting for the professional to link it. Linked once, it works for every patient. |
+| `product_supermarkets` | `barcode` → products, `supermarket` (same values as `food_supermarkets`) | Primary key (`barcode`, `supermarket`). Marked by hand by the professional, like `food_supermarkets` (INU-110). Only `linked` products are suggested, because the group comes from the linked food. |
 | `product_scans` | `id`, `patient_id`, `barcode`, `scanned_at` | Unknown scans show up in reports. |
+
+### Food groups (INU-110)
+
+`foods.food_group` is a **fixed list**; the order below is also the default order of the shopping list:
+
+| `food_group` | Label |
+|---|---|
+| `proteina` | Proteína (carne, peixe, ovos) |
+| `laticinios` | Laticínios |
+| `fruta` | Fruta |
+| `horticolas` | Hortícolas |
+| `cereais_tuberculos` | Cereais e tubérculos |
+| `leguminosas` | Leguminosas |
+| `gorduras` | Gorduras |
+| `bebidas` | Bebidas |
+| `outros` | Outros |
+
+- **INSA foods** (`source` `insa` or `edited`) always have a group, filled from the groups of the INSA table. Inês reviews the map from the INSA groups to these ones in the INU-111 pull request. The professional can correct the group of any food.
+- **Foods added by hand** (`manual`): the group is required when adding one. Those that already exist without a group stay `null` ("por classificar") until the professional picks one; nothing is guessed.
+- **`section` goes away:** `food_group` takes its place. They are not the same list: potatoes and other tubers are in `section` `legumes` but in `food_group` `cereais_tuberculos`, so the group cannot be copied from the section alone. `section` is dropped once the website no longer reads it (INU-112).
+- **A product's group** is its linked food's group; products have no group of their own.
 
 ## Plans
 
@@ -81,6 +103,7 @@ Decided by Inês Nascimento on 10 December 2026 (docs/decisoes.md). The anamnesi
 | `plan_versions` | `id`, `plan_id`, `version int`, `status` (`draft` · `published`), `note_to_patient`, `published_at` | Editing creates a draft; publishing replaces what the app shows. Every published version stays as history. |
 | `plan_meals` | `id`, `plan_version_id`, `name`, `position`, `time` (nullable, time of day, for example 08:00), `patient_text` (nullable), `show_nutrition bool` (default `true`), and the values stored at publishing: `kcal`, `protein_g`, `carbs_g`, `fat_g` (nullable) and `insa_source bool` (nullable) | A meal has two parts (INU-79, INU-80): the **calculations** (`plan_items`, professional only on screen) and the **patient plan** (`time`, `patient_text`, `show_nutrition`). See "Patient plan" below. |
 | `plan_items` | `id`, `plan_meal_id`, `food_id`, `grams` | The calculations. The app reads them but never shows them (see "Patient plan"). |
+| `plan_shopping_groups` | `id`, `plan_version_id` → plan_versions, `food_group` (same list as `foods`), `quantity_text` (nullable), `patient_text` (nullable), `position`, `edited bool` (default `false`) | The plan's shopping list, one row per group (unique `plan_version_id`, `food_group`). See "Shopping list" below. |
 
 **The app shows** the latest published version of the plan whose dates include today. After `end_date` it shows "À espera do teu novo plano".
 
@@ -94,6 +117,19 @@ What the patient sees, in the app and in the PDF, is always the **patient plan**
 - **Meal values:** `show_nutrition` (default `true`) says whether the patient sees the meal's values; the professional can turn it off per meal. Never values per food.
 - **Values stored at publishing:** when a version goes from `draft` to `published`, the database copies each meal's `kcal`, `protein_g`, `carbs_g` and `fat_g` from `plan_version_totals`, and sets `insa_source` to true when at least one food of the meal has `source` `insa` or `edited` (INSA data, INU-38). They are written only by that step, never by hand, and never change afterwards: the app and the PDF show what the professional saw when she published, even if a food is edited later. In a draft they stay null; the website shows the live totals. The app shows the INSA source line ("Fonte: Base de Dados da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P.- INSA. v 7.1 - 2026") when it shows the values of at least one meal with `insa_source` true.
 - **New draft from a published version:** copies `time`, `patient_text` and `show_nutrition` with the meals and items; the stored values start null again.
+
+### Shopping list (INU-110)
+
+Each plan version has a shopping list by **food group**, generated from the calculations and editable by the professional, like the patient plan. It is published with the plan.
+- **Generated quantity:** for each `food_group`, the grams of every `plan_items` row of the day whose food is in that group, and the same × 7 for the week (the plan is one typical day). Always in grams, or in kg from 1000 g, with a decimal comma: "300 g por dia, 2,1 kg na semana". Pieces ("2 peças por dia, 14 na semana") are written by the professional; foods store no weight per piece. Foods without a group are left out, and the website tells the professional which ones are still to classify.
+- **One function:** `plan_shopping_list(plan_version_id)` returns the whole list in `position` order (group, quantity text, patient text, `edited`), so the website and the app show the same list.
+- **Not edited:** in a draft, a group needs no row: it **follows the calculations**, with the generated quantity, no `patient_text` and the default order of the groups. The foods of the calculations are never written in the list: they are only examples. Moving a group without editing it keeps a row with `edited` false and `quantity_text` null, which still follows the calculations.
+- **Edited:** when the professional changes the quantity or writes the text for the patient ("maçã, pera, laranja, kiwi… à tua escolha"), the row keeps both texts and `edited` is true. Changing the calculations no longer touches it, even when the group's foods leave the plan. She can also add a group that has no food in the calculations (`edited` true).
+- **"Atualizar a partir dos cálculos"** (per group): `edited` goes back to false and both texts to null, so the group follows the calculations again.
+- **At publishing:** when a version goes from `draft` to `published`, the database writes a row for every group that still follows the calculations, with the generated `quantity_text` and `edited` false. From then on the list never changes, even if a food's group changes later. Versions published before this table exists have no list.
+- **New draft from a published version:** copies the `edited` rows as they are; for the others only the `position`, so they follow the calculations again.
+- **Supermarket suggestions** are not stored in the list: they are the foods (`food_supermarkets`) and linked products (`product_supermarkets`) marked in the chosen supermarket, shown inside their group.
+- **Barcode reader:** barcode → product → food → `food_group`, then whether that group is in the list of the plan the app shows.
 
 ## Measurements and doses
 
@@ -218,11 +254,12 @@ Creating a patient does not invite her (INU-48, 2 December 2026). The invite is 
 - **Activity level:** `patients.activity_level` is written only by the professional (with `aal2`, for every app status); the patient reads it on her own row and never writes it, nor any other column of `patients`. (INU-66)
 - **Consent, professional:** reads the `consents` and `consent_requests` of her own patients, for **every app status** (including `no_app`). She creates a `consent_requests` row only for a patient **with an email**, and a `consents` row only with `method = manual` and `recorded_by = professional`, and only for a patient **without an email**. She never writes `app` or `email` consents and never changes or deletes a consent. Needs the second step (`aal2`), like every professional rule. (INU-57)
 - **Patient plan:** only the professional writes `plan_meals` and `plan_items` (with `aal2`, for **every app status**, including `no_app`), like the rest of the plan; `kcal`, `protein_g`, `carbs_g`, `fat_g` and `insa_source` are written only when publishing (see "Patient plan"). The patient reads, in **published versions only**: the meal `name`, `position`, `time` and `patient_text` (or `plan_meal_text`), and the stored values **only when `show_nutrition` is true** (a view or column grant keeps them out of the patient API otherwise, so the app cannot read them). She never writes any of it. (INU-80)
-- **Patient still reads the calculations:** she keeps reading `plan_items` (food and grams) of published versions, as today. The app **never shows** them nor any value per food: it uses them only for the shopping guide (INU-20, the foods of her plan by supermarket) and the barcode reader (INU-21, in which meal of the plan a product is). Per-food values are not a secret (`foods` is readable by every signed-in user); the rule is about what the app shows. Decided by Inês Nascimento on 8 December 2026 (INU-80, docs/decisoes.md).
+- **Patient still reads the calculations:** she keeps reading `plan_items` (food and grams) of published versions, as today. The app **never shows** them nor any value per food: it needs them only for the text of a meal the professional has not edited, which comes from the calculations. The shopping guide (INU-20) and the barcode reader (INU-21) use the shopping list instead (INU-110). Per-food values are not a secret (`foods` is readable by every signed-in user); the rule is about what the app shows. Decided by Inês Nascimento on 8 December 2026 (INU-80, docs/decisoes.md).
+- **Shopping list:** only the professional writes `plan_shopping_groups` (with `aal2`, for **every app status**, including `no_app`), and only in a draft; the rows written at publishing come from the database. The patient reads only the list of **published versions** of her own plans, and never writes it. (INU-110)
 - **Anamnesis, professional:** reads and writes `anamnesis_sections` and `usual_day_meals` of her own patients (with `aal2`, for **every app status**, including `no_app`), creates `intake_requests` (`email` only for a patient with an email who is not `active`; `app` only for an `active` patient), and reads `intake_responses` but never writes them. Like the rest of the clinical record, none of it is ever sent to the app or the PDF. (INU-100)
 - **Anamnesis, patient:** no direct access to any of these four tables, read or write. She sends answers only through `get_my_intake`, `save_my_intake` and `submit_my_intake` (app, her own row only, only while an open `app` request exists and nothing was submitted) or `get_intake`, `accept_intake_consent`, `save_intake` and `submit_intake` (email link, no login, token checked as for `accept_consent`). These functions never return the anamnesis, the name or other patients' data. (INU-100)
 - **Consent, patient:** reads her own `consents` rows but **never** `document_path` (the app does not select it; a view or column grant keeps it out of the patient API). She never reads `consent_requests`.
 - **Consent page (email link):** no login. It accepts only through a server function, `accept_consent(token)`, which hashes the token, checks the request exists, is unused and not expired, then writes the `email` consent and marks the request used. It returns only whether it worked and **never gives direct access to any table**. (INU-57)
-- **Foods and products:** readable by every signed-in user; written only by professionals (patients create `pending` products only through `product_scans`).
+- **Foods and products** (with `food_supermarkets` and `product_supermarkets`): readable by every signed-in user; written only by professionals (patients create `pending` products only through `product_scans`).
 - **Storage:** a file in bucket `documents` is written by the professional who owns its `library_documents` row, and readable by her and by the patients who have it in `patient_documents` (only while the row exists); bucket `clinical` by the professional only. (INU-62)
 - Tests in `supabase/tests/` (in inutri-web) prove each rule, above all: a patient cannot read another patient's data, and the app can never read the clinical record.
