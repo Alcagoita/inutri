@@ -17,6 +17,43 @@ As mais recentes ficam no topo.
 - **Continua a valer:** o pedido precisa da aprovação da nutricionista; se o recusar, as restantes são avisadas outra vez. A nutricionista pode oferecer uma vaga à mão a uma só paciente, e isso também não a reserva. Avisos só na app e por email, sem dados de saúde.
 - **Modelo de dados:** [modelo-de-dados.md](modelo-de-dados.md), "Waitlist rules", num pull request próprio, antes da migração. Sem tabelas nem campos novos.
 
+## 13 de dezembro de 2026 — guia de compras por grupos de alimentos, com a lista de compras do plano (INU-110)
+
+- **Decisão:**
+  1. **O guia de compras é organizado por grupos de alimentos**, não por alimento: proteína (carne, peixe, ovos) · laticínios · fruta · hortícolas · cereais e tubérculos · leguminosas · gorduras, mais bebidas e outros para o que não cabe nos primeiros.
+  2. **Lista de compras do plano, gerada a partir dos cálculos:** cada grupo com a quantidade por dia e para a semana. É **editável pela nutricionista** numa janela ao lado dos cálculos, como o plano da paciente (INU-79): por exemplo "Fruta: maçã, pera, laranja, kiwi… à tua escolha". Enquanto um grupo não é editado, acompanha os cálculos; depois de editado, mantém-se, com "Atualizar a partir dos cálculos". Publica-se com o plano.
+  3. **A quantidade gerada sai em gramas**, porque os cálculos só têm gramas ("Fruta: 300 g por dia, 2,1 kg na semana"). Para dizer "2 peças por dia, 14 na semana", a nutricionista escreve-o. A base de alimentos não guarda o peso por peça.
+  4. **Supermercados como sugestões em cada grupo:** os alimentos **e os produtos** que a nutricionista marcou num supermercado aparecem como ideias nesse grupo ("No Lidl: iogurte grego ligeiro, queijo fresco magro"). Passa a ser possível marcar também os produtos com código de barras, e não só os alimentos.
+  5. **Leitor de código de barras:** diz a que grupo o produto pertence e se esse grupo está na lista da paciente ("Laticínios: está na tua lista"). Um produto desconhecido continua a chegar aos reports (INU-27).
+  6. **Receitas:** "Pôr os ingredientes na lista" fica para depois da primeira versão.
+- **Quem:** Inês Nascimento (os pontos 3 e 4, quanto às gramas e aos produtos, foram esclarecidos a 14/12/2026).
+- **Porquê:** os alimentos dos cálculos são exemplos genéricos ("maçã", "peito de frango"); a paciente pode comprar outra fruta ou outra proteína.
+- **Muda:** substitui o guia de compras por alimento decidido a 24/11/2026 ("são os alimentos do plano, filtrados pelo supermercado escolhido") e o ponto "a confirmar depois" da INU-79. O supermercado deixa de filtrar a lista: passa a dar ideias em cada grupo. O leitor deixa de dizer em que refeição do plano o produto entra.
+- **Continua a valer:** só a nutricionista escreve a lista; nada é sugerido automaticamente além da cópia dos cálculos dela. A paciente continua a ler `plan_items` sem a app os mostrar (INU-80): já não para o guia nem para o leitor, mas porque o texto de uma refeição não editada vem dos cálculos.
+- **Modelo de dados:** `foods.food_group`, que toma o lugar de `foods.section`; tabelas `product_supermarkets` e `plan_shopping_groups` (ver [modelo-de-dados.md](modelo-de-dados.md), "Foods and products" e "Shopping list").
+- **Tarefas:** INU-110 (esta decisão e o modelo de dados), INU-111 (base de dados, migração no `inutri-web`), INU-112 (website: grupos na base de alimentos e lista de compras), INU-20 (app: guia de compras), INU-21 (app: leitor de código de barras).
+
+## 13 de dezembro de 2026 — metas de seis micronutrientes na folha do plano, com valores de referência fixos (INU-109)
+
+- **Decisão:** no topo da folha do plano, ao lado das somas do dia, o website mostra as metas de **fibra, cálcio, ferro, sódio, açúcares e gordura saturada**, com a diferença para cada meta. As metas são **valores de referência fixos**, iguais para todas as pacientes, exceto onde a referência depende do sexo ou da idade:
+
+  | Nutriente | Referência para adultos | Tipo | Fonte |
+  | --- | --- | --- | --- |
+  | Fibra | 25 g/dia | mínimo | EFSA |
+  | Cálcio | 1000 mg/dia (18 a 24 anos) · 950 mg/dia (25 anos ou mais) | mínimo | EFSA |
+  | Ferro | 16 mg/dia (mulheres com menos de 50 anos) · 11 mg/dia (homens, e mulheres com 50 anos ou mais) | mínimo | EFSA |
+  | Sódio | 2 g/dia | máximo | EFSA |
+  | Açúcares | menos de 10 % da energia do plano | máximo | OMS |
+  | Gordura saturada | menos de 10 % da energia do plano | máximo | OMS |
+
+- **Sexo e idade** vêm da ficha clínica. Se faltarem, o website mostra o valor mais exigente e diz o que falta.
+- **Açúcares:** a base de alimentos guarda os açúcares **totais**; a referência da OMS é para açúcares **livres**. O website diz isto junto à meta.
+- **Só para a nutricionista, no website:** nunca no plano da paciente, na app nem no PDF. Nunca a vermelho.
+- **Quem:** Inês Nascimento. Confirma os valores na revisão do pull request do website.
+- **Porquê:** completa o ponto 5 da decisão de 7 de dezembro (INU-86), que deixou as metas de micronutrientes para uma decisão nova: com a meta ao lado da soma, a nutricionista vê logo o que falta no plano.
+- **Muda:** o ponto 5 da INU-86 ("sem metas por agora") deixa de valer. Os valores estão num só sítio do código do website (`web/src/plans/microTargets.ts`).
+- **Limite conhecido:** a base de alimentos ainda não guarda **ferro nem sódio**. Para esses dois, o website mostra a meta e diz que não há dados para a soma do dia. A soma entra na [INU-113](https://olegarioncnascimento.atlassian.net/browse/INU-113).
+
 ## 11 de dezembro de 2026 — correção: texto e versão da fonte do INSA (INU-108)
 
 - **Não é uma decisão nova**, é a correção de um texto: o website (`web/src/foods/insa.ts`, desde a INU-9) e a app (INU-84) mostram a fonte «Fonte: Base de Dados da Composição de Alimentos. Instituto Nacional de Saúde Doutor Ricardo Jorge, I. P.- INSA. v 7.1 - 2026». Os documentos diziam «Tabela da Composição de Alimentos … v 7.0 – 2025», a versão verificada a 1 de dezembro (entrada abaixo, INU-38).

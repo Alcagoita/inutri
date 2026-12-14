@@ -32,9 +32,9 @@ Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu
 | **3. Entrar** | [INU-6](https://olegarioncnascimento.atlassian.net/browse/INU-6) login da nutricionista · [INU-15](https://olegarioncnascimento.atlassian.net/browse/INU-15) login da paciente · [INU-9](https://olegarioncnascimento.atlassian.net/browse/INU-9) base de alimentos · [INU-28](https://olegarioncnascimento.atlassian.net/browse/INU-28) Sentry | As duas pessoas entram; a base de alimentos existe |
 | **4. Pacientes** | [INU-7](https://olegarioncnascimento.atlassian.net/browse/INU-7) lista, criar paciente e convite · [INU-17](https://olegarioncnascimento.atlassian.net/browse/INU-17) feedback semanal na app · [INU-22](https://olegarioncnascimento.atlassian.net/browse/INU-22) consentimento · [INU-27](https://olegarioncnascimento.atlassian.net/browse/INU-27) ligar códigos de barras | A nutricionista cria pacientes e, se quiser, convida-as para a app (INU-48); a paciente dá consentimento e envia feedback |
 | **5. Página da paciente** | [INU-8](https://olegarioncnascimento.atlassian.net/browse/INU-8) página com separadores | A nutricionista abre cada paciente |
-| **6. Trabalho da nutricionista** | [INU-10](https://olegarioncnascimento.atlassian.net/browse/INU-10) folha do plano · [INU-11](https://olegarioncnascimento.atlassian.net/browse/INU-11) ficha clínica · [INU-12](https://olegarioncnascimento.atlassian.net/browse/INU-12) documentos · [INU-13](https://olegarioncnascimento.atlassian.net/browse/INU-13) medições e doses · [INU-14](https://olegarioncnascimento.atlassian.net/browse/INU-14) reports · [INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74) categoria dos documentos (documento, receita, ferramenta) · [INU-82](https://olegarioncnascimento.atlassian.net/browse/INU-82) plano da paciente · [INU-83](https://olegarioncnascimento.atlassian.net/browse/INU-83) PDF do plano | O website está completo |
+| **6. Trabalho da nutricionista** | [INU-10](https://olegarioncnascimento.atlassian.net/browse/INU-10) folha do plano · [INU-11](https://olegarioncnascimento.atlassian.net/browse/INU-11) ficha clínica · [INU-12](https://olegarioncnascimento.atlassian.net/browse/INU-12) documentos · [INU-13](https://olegarioncnascimento.atlassian.net/browse/INU-13) medições e doses · [INU-14](https://olegarioncnascimento.atlassian.net/browse/INU-14) reports · [INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74) categoria dos documentos (documento, receita, ferramenta) · [INU-82](https://olegarioncnascimento.atlassian.net/browse/INU-82) plano da paciente · [INU-83](https://olegarioncnascimento.atlassian.net/browse/INU-83) PDF do plano · [INU-112](https://olegarioncnascimento.atlassian.net/browse/INU-112) lista de compras | O website está completo |
 | **7. App da paciente** | [INU-16](https://olegarioncnascimento.atlassian.net/browse/INU-16) início, plano e documentos · [INU-18](https://olegarioncnascimento.atlassian.net/browse/INU-18) evolução e medições · [INU-19](https://olegarioncnascimento.atlassian.net/browse/INU-19) lembrete da toma · [INU-26](https://olegarioncnascimento.atlassian.net/browse/INU-26) lembrete do feedback · [INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75) separadores Início, Nutrição, Progresso e Hábitos · [INU-84](https://olegarioncnascimento.atlassian.net/browse/INU-84) plano da paciente na app | A paciente vê o plano, as receitas, as ferramentas e o progresso, e recebe lembretes |
-| **8. Compras** | [INU-20](https://olegarioncnascimento.atlassian.net/browse/INU-20) guia de compras | Guia por supermercado |
+| **8. Compras** | [INU-20](https://olegarioncnascimento.atlassian.net/browse/INU-20) guia de compras | Lista por grupos de alimentos, com sugestões por supermercado |
 | **9. Fecho** | [INU-21](https://olegarioncnascimento.atlassian.net/browse/INU-21) código de barras · [INU-25](https://olegarioncnascimento.atlassian.net/browse/INU-25) leitura sem internet | A app completa da primeira versão |
 
 **Separadores da app (INU-70, 04/12/2026).** A maqueta ([INU-71](https://olegarioncnascimento.atlassian.net/browse/INU-71)) e o modelo de dados da categoria dos documentos ([INU-72](https://olegarioncnascimento.atlassian.net/browse/INU-72)) não dependem de nada além da decisão e podem começar já. A migração ([INU-73](https://olegarioncnascimento.atlassian.net/browse/INU-73)) vem depois da INU-72. O website ([INU-74](https://olegarioncnascimento.atlassian.net/browse/INU-74)) entra na fase 6, depois da INU-12 e da INU-73. A app ([INU-75](https://olegarioncnascimento.atlassian.net/browse/INU-75)) entra na fase 7, depois das INU-16, INU-18, INU-19, INU-71 e INU-73.
@@ -49,7 +49,9 @@ Dentro de cada fase, as tarefas podem correr **ao mesmo tempo**, cada uma no seu
 
 **Anamnese e questionário antes da primeira consulta (INU-100, 10/12/2026).** A decisão e o modelo de dados ([INU-100](https://olegarioncnascimento.atlassian.net/browse/INU-100)) não dependem de nada. A migração ([INU-101](https://olegarioncnascimento.atlassian.net/browse/INU-101)) vem depois da INU-100. O website: a anamnese na ficha clínica ([INU-102](https://olegarioncnascimento.atlassian.net/browse/INU-102)) depois da INU-101; o questionário por email e a página do link ([INU-103](https://olegarioncnascimento.atlassian.net/browse/INU-103)) depois das INU-101, INU-102 e INU-59; o dia habitual na folha do plano e a revisão rápida nas consultas ([INU-105](https://olegarioncnascimento.atlassian.net/browse/INU-105)) depois das INU-102, INU-82 e INU-91. A app ([INU-104](https://olegarioncnascimento.atlassian.net/browse/INU-104), questionário) entra na fase 7, depois da INU-101 e da INU-75.
 
-**Caminho crítico** (a sequência mais longa, que define o tempo total): INU-23 → INU-5 → INU-6 → INU-7 → INU-8 → INU-10 → INU-16 → INU-20 → INU-25. Atrasar uma destas atrasa tudo; as outras têm folga.
+**Guia de compras por grupos de alimentos (INU-110, 13/12/2026).** A decisão e o modelo de dados ([INU-110](https://olegarioncnascimento.atlassian.net/browse/INU-110)) não dependem de nada. A migração ([INU-111](https://olegarioncnascimento.atlassian.net/browse/INU-111)) vem depois da INU-110. O website ([INU-112](https://olegarioncnascimento.atlassian.net/browse/INU-112): grupos na base de alimentos e janela "Lista de compras") entra na fase 6, depois da INU-111 e da INU-82. A app fica nas fases 8 e 9: o guia de compras ([INU-20](https://olegarioncnascimento.atlassian.net/browse/INU-20)) depois da INU-112 e da INU-75; o leitor de código de barras ([INU-21](https://olegarioncnascimento.atlassian.net/browse/INU-21)) depois da INU-20 e da INU-27.
+
+**Caminho crítico** (a sequência mais longa, que define o tempo total): INU-23 → INU-5 → INU-6 → INU-7 → INU-8 → INU-10 → INU-82 → INU-112 → INU-20 → INU-25. Atrasar uma destas atrasa tudo; as outras têm folga.
 
 ## Dependências
 
@@ -85,8 +87,8 @@ flowchart LR
   10 --> 19
   17 --> 26[INU-26 Lembrete feedback]
   10 --> 26
-  16 --> 20[INU-20 Compras]
-  9 --> 20
+  112[INU-112 Website: lista de compras] --> 20[INU-20 Compras]
+  75 --> 20
   20 --> 21[INU-21 Leitor]
   27 --> 21
   16 --> 25[INU-25 Sem internet]
@@ -137,16 +139,20 @@ flowchart LR
   102 --> 105[INU-105 Website: dia habitual e revisão]
   82 --> 105
   91 --> 105
+
+  110[INU-110 Guia de compras: modelo] --> 111[INU-111 Guia de compras: migração]
+  111 --> 112
+  82 --> 112
 ```
 
 ## Duas pessoas, duas linhas
 
 Sugestão para trabalharem em paralelo sem se bloquearem (cada um escolhe a sua):
 
-- **Linha website:** INU-6 → INU-9 → INU-7 → INU-27 → INU-8 → INU-10 → INU-13 → INU-12 → INU-11 → INU-14.
+- **Linha website:** INU-6 → INU-9 → INU-7 → INU-27 → INU-8 → INU-10 → INU-13 → INU-12 → INU-11 → INU-14 → INU-111 → INU-112.
 - **Linha app e servidor:** INU-23 → INU-5 → INU-24 → INU-28 → INU-15 → INU-17 → INU-22 → (espera pela INU-10) INU-19 → INU-26 → INU-16 → INU-18 → INU-20 → INU-21 → INU-25.
 
-A linha app espera pela linha website na fase 6 (INU-10, INU-12, INU-13). Enquanto espera, adianta INU-17, INU-22 e INU-28.
+A linha app espera pela linha website na fase 6 (INU-10, INU-12, INU-13) e na fase 8 (INU-112). Enquanto espera, adianta INU-17, INU-22 e INU-28.
 
 ## Antes de entrarem dados reais
 
