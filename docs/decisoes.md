@@ -23,7 +23,7 @@ As mais recentes ficam no topo.
 - **Quem:** Inês Nascimento. Confirma os valores na revisão do pull request do website.
 - **Porquê:** completa o ponto 5 da decisão de 7 de dezembro (INU-86), que deixou as metas de micronutrientes para uma decisão nova: com a meta ao lado da soma, a nutricionista vê logo o que falta no plano.
 - **Muda:** o ponto 5 da INU-86 ("sem metas por agora") deixa de valer. Os valores estão num só sítio do código do website (`web/src/plans/microTargets.ts`).
-- **Limite conhecido:** a base de alimentos ainda não guarda **ferro nem sódio**. Para esses dois, o website mostra a meta e diz que não há dados para a soma do dia.
+- **Limite conhecido:** a base de alimentos ainda não guarda **ferro nem sódio**. Para esses dois, o website mostra a meta e diz que não há dados para a soma do dia. A soma entra na [INU-113](https://olegarioncnascimento.atlassian.net/browse/INU-113).
 
 ## 11 de dezembro de 2026 — correção: texto e versão da fonte do INSA (INU-108)
 
