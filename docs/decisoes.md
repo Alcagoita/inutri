@@ -4,6 +4,19 @@ As decisões são tomadas em brainstorming com o dono que está na sessão, e es
 
 As mais recentes ficam no topo.
 
+## 16 de dezembro de 2026 — marca: a paciente é sempre "tu", nomes dos perímetros, "Relatórios" e semente suave (INU-115)
+
+- **Decisão:**
+  1. **A paciente é tratada por "tu" em tudo o que lê**, também fora da app: emails, página e email de consentimento, política de privacidade, página pública de marcações e PDF do plano. O website continua formal com a nutricionista.
+  2. **Os perímetros chamam-se "Perímetro da cintura" e "Perímetro da anca"**, iguais na app, no website, no feedback semanal, nos relatórios e no PDF. Deixam de se usar "Cintura", "Anca" sozinha e "Perímetro abdominal". A pergunta 10 do feedback semanal passa a ser "Peso e perímetro da cintura (opcionais)".
+  3. **O website diz "Relatórios"**, e não "Reports".
+  4. **A paleta ganha a semente suave `#5E574F`**, um tom da semente, só para texto secundário (ajudas, datas, legendas), nunca para títulos nem botões. Tem um contraste de pelo menos 5,8:1 sobre o creme, o branco, o verde claro e o salmão claro. Não entra nenhuma outra cor: as que estão fora da paleta passam a usar estes tokens.
+  5. **A profissional continua a ser tratada no feminino** ("a tua nutricionista", "juntas").
+- **Quem:** Inês Nascimento. O ponto 4 foi deixado ao critério da sessão ("se dá mais equilíbrio, sem fugir da paleta da melancia"), que escolheu o tom que o website já usava, por ser da família da semente e ter bom contraste.
+- **Porquê:** a revisão de marca de 16/12/2026 encontrou a paciente tratada por "você" no consentimento e na política e por "tu" no resto, três nomes para a cintura, uma palavra inglesa no menu e um cinzento fora da paleta. Também encontrou texto vermelho nos erros e salmão como cor de texto no PDF, que já iam contra a regra da marca.
+- **Muda:** a pergunta 10 do feedback semanal (23 de novembro, abaixo), que dizia "perímetro abdominal". A paleta da INU-3 (23 de novembro) ganha uma cor de apoio.
+- **Tarefas:** INU-115 (este registo e o `CLAUDE.md`), INU-116 (app: textos e cores), INU-117 (website e emails: textos e cores). Mudar o texto do consentimento muda a sua versão.
+
 ## 13 de dezembro de 2026 — lista de espera: aparece sempre, e uma vaga avisa todas (INU-97)
 
 - **Decisão:**
@@ -425,7 +438,7 @@ Brainstorming de arquitetura com o Olegário Nascimento. Desbloqueia a [INU-5](h
   7. Principal dificuldade desta semana (texto livre)
   8. O que correu bem? (texto livre)
   9. O que quero melhorar na próxima semana? (texto livre)
-  10. Peso e perímetro abdominal (opcionais)
+  10. Peso e perímetro da cintura (opcionais; "perímetro abdominal" até 16/12/2026, INU-115)
   11. Queres dizer alguma coisa à Inês? (texto livre)
 - **Só para o grupo com GLP-1:**
   - Proteína de acordo com o plano: dias em que conseguiu (0–7)
