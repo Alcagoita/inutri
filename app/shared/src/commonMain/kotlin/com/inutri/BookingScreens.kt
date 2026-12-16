@@ -258,17 +258,20 @@ private fun ColumnScope.ChooseTime(state: BookingUiState, zone: TimeZone, go: (s
 /** With one place only, the times show without it. */
 private fun distinctPlaces(day: SlotDay): Boolean = day.slots.map { it.locationId }.distinct().size > 1
 
-/** Requested on honey, confirmed on light green, declined and cancelled on neutral. Never red (brand tone). */
+/** Requested on honey, confirmed on light green, not confirmed and cancelled on cream with a border. Never red (brand tone). */
 @Composable
 private fun StatusChip(status: AppointmentStatus) {
     val background = when (status) {
         AppointmentStatus.Requested -> Brand.Honey
         AppointmentStatus.Confirmed -> Brand.LightGreen
-        AppointmentStatus.Declined, AppointmentStatus.Cancelled -> Brand.Line
+        AppointmentStatus.Declined, AppointmentStatus.Cancelled -> Brand.Cream
     }
+    val neutral = background == Brand.Cream
     BasicText(
         BookingTexts.statusLabel(status),
-        Modifier.background(background, RoundedCornerShape(99.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
+        Modifier.background(background, RoundedCornerShape(99.dp))
+            .then(if (neutral) Modifier.border(1.dp, Brand.Border, RoundedCornerShape(99.dp)) else Modifier)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         LocalBody.current.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Brand.Seed),
     )
 }
@@ -281,7 +284,7 @@ private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
         text,
         Modifier.heightIn(min = 44.dp)
             .background(if (on) Brand.Rind else Color.White, shape)
-            .border(1.dp, if (on) Brand.Rind else Brand.Line, shape)
+            .border(1.dp, if (on) Brand.Rind else Brand.Border, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { selected = on }
             .padding(horizontal = 14.dp, vertical = 11.dp),

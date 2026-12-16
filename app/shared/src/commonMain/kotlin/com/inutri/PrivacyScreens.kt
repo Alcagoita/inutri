@@ -79,7 +79,7 @@ private fun AgreeBox(agreed: Boolean, onToggle: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .background(if (agreed) Brand.LightGreen else Color.White, RoundedCornerShape(14.dp))
-            .border(1.dp, if (agreed) Brand.Rind else Brand.Line, RoundedCornerShape(14.dp))
+            .border(1.dp, if (agreed) Brand.Rind else Brand.Border, RoundedCornerShape(14.dp))
             .clickable(role = Role.Checkbox, onClick = onToggle)
             .semantics { selected = agreed }
             .padding(14.dp),

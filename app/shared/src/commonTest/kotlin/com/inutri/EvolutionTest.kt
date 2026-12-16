@@ -148,4 +148,21 @@ class EvolutionTest {
         assertEquals("cm", (out["unit"] as JsonPrimitive).content)
         assertTrue("confirmed_at" !in out)
     }
+
+    @Test
+    fun measuresUseTheirFullNamesAndKeepTheirKeys() {
+        assertEquals(
+            listOf(
+                "weight" to "Peso", "waist" to "Perímetro da cintura", "hip" to "Perímetro da anca",
+                "fat_mass" to "Massa gorda", "muscle_mass" to "Massa muscular",
+            ),
+            MeasureKind.entries.map { it.db to it.label },
+        )
+    }
+
+    @Test
+    fun aRecordIsAMedicaoAndTheBodyHasMedidas() {
+        assertEquals("+ Registar medição", EvolutionTexts.RECORD)
+        assertEquals("Ainda não há medições. Quando tu ou a tua nutricionista registarem uma, aparece aqui.", EvolutionTexts.NO_DATA)
+    }
 }

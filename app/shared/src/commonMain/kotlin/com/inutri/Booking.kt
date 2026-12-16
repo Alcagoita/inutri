@@ -218,15 +218,15 @@ object BookingTexts {
     const val CANCELLED = "Pedido cancelado."
     const val CANCEL_FAILED = "Não conseguimos cancelar o pedido. Verifica a internet e tenta outra vez."
     const val SEEN = "Entendido"
-    const val MESSAGE = "Nota da tua nutricionista"
+    const val MESSAGE = "Mensagem da tua nutricionista"
     const val ONLINE = "Online"
     const val BACK = "← Início"
 
     fun statusLabel(status: AppointmentStatus): String = when (status) {
         AppointmentStatus.Requested -> "Pedido"
         AppointmentStatus.Confirmed -> "Confirmada"
-        AppointmentStatus.Declined -> "Recusada"
-        AppointmentStatus.Cancelled -> "Cancelada"
+        AppointmentStatus.Declined -> "Não confirmada"
+        AppointmentStatus.Cancelled -> "Desmarcada"
     }
 
     /** "A tua próxima consulta: 12 de dezembro às 10h". */
@@ -242,7 +242,7 @@ object BookingTexts {
         return when (appointment.status) {
             AppointmentStatus.Confirmed -> "A tua consulta de $at$where foi confirmada."
             AppointmentStatus.Declined -> "O teu pedido para $at$where não pôde ser aceite. Podes pedir outra hora."
-            AppointmentStatus.Cancelled -> "A tua consulta de $at$where foi cancelada pela tua nutricionista. Podes pedir outra hora."
+            AppointmentStatus.Cancelled -> "A tua consulta de $at$where foi desmarcada pela tua nutricionista. Podes pedir outra hora."
             AppointmentStatus.Requested -> "Pediste $at$where."
         }
     }
