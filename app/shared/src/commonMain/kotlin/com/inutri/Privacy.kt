@@ -19,7 +19,7 @@ import kotlin.time.Instant
  * The version of the consent text and the privacy policy. The same text version as the website's CONSENT_TEXT
  * (inutri-web, supabase/functions/_shared/consent.ts): change both together when the lawyer's text arrives.
  */
-const val CONSENT_VERSION = "provisorio-2026-12"
+const val CONSENT_VERSION = "provisorio-2026-12b"
 
 class PrivacyException(cause: Throwable? = null) : Exception("Network", cause)
 
