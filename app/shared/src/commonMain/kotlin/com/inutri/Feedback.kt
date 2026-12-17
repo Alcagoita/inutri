@@ -126,7 +126,7 @@ private val closing = listOf(
     Question.Text(FeedbackKeys.WENT_WELL, "O que correu bem?"),
     Question.Text(FeedbackKeys.IMPROVE, "O que queres melhorar na próxima semana?"),
     Question.Number(FeedbackKeys.WEIGHT, "Peso", "kg", 20.0, 400.0),
-    Question.Number(FeedbackKeys.WAIST, "Perímetro abdominal", "cm", 30.0, 250.0),
+    Question.Number(FeedbackKeys.WAIST, "Perímetro da cintura", "cm", 30.0, 250.0),
     Question.Text(FeedbackKeys.MESSAGE, "Queres dizer alguma coisa à tua nutricionista?"),
 )
 
@@ -313,5 +313,5 @@ object FeedbackTexts {
     fun opensOn(day: LocalDate) = "O teu primeiro feedback abre a ${dayLabel(day)}, oito dias depois da primeira consulta."
     const val NO_FEEDBACK_YET = "Quando enviares o teu primeiro feedback, vês aqui os comportamentos que estás a manter."
     const val REPLY_TITLE = "A resposta da tua nutricionista"
-    const val NO_PROFILE = "Não encontrámos a tua ficha. Fala com a tua nutricionista."
+    const val NO_PROFILE = "Não encontrámos a tua conta. Fala com a tua nutricionista."
 }

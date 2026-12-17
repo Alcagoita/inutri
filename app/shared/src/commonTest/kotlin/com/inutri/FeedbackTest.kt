@@ -40,6 +40,15 @@ class FeedbackTest {
         assertEquals(listOf("peso", "perimetro", "mensagem"), keys.takeLast(3))
     }
 
+    @Test
+    fun theWaistQuestionIsCalledPerimetroDaCinturaAndKeepsItsKey() {
+        for (onGlp1 in listOf(true, false)) {
+            val waist = questionsFor(onGlp1).single { it.key == "perimetro" }
+            assertEquals("Perímetro da cintura", waist.label)
+        }
+        assertEquals("Não encontrámos a tua conta. Fala com a tua nutricionista.", FeedbackTexts.NO_PROFILE)
+    }
+
     // --- Week --------------------------------------------------------------
 
     @Test

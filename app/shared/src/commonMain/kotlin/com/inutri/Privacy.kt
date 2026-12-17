@@ -19,7 +19,7 @@ import kotlin.time.Instant
  * The version of the consent text and the privacy policy. The same text version as the website's CONSENT_TEXT
  * (inutri-web, supabase/functions/_shared/consent.ts): change both together when the lawyer's text arrives.
  */
-const val CONSENT_VERSION = "provisorio-2026-12"
+const val CONSENT_VERSION = "provisorio-2026-12b"
 
 class PrivacyException(cause: Throwable? = null) : Exception("Network", cause)
 
@@ -136,7 +136,7 @@ object PrivacyTexts {
         "Quem vê" to "Só a tua nutricionista. Nunca comparamos os teus dados com os de outras pessoas.",
         "Onde ficam" to "Em servidores na Europa, protegidos.",
         "Para que servem" to "Para a tua nutricionista acompanhar o teu plano. A app não dá conselhos médicos.",
-        "Os teus direitos" to "Podes pedir uma cópia dos teus dados ou apagar a conta nas definições da app, quando quiseres.",
+        "Os teus direitos" to "Podes pedir uma cópia dos teus dados ou pedir para apagar a conta em «Privacidade e os teus dados», quando quiseres.",
     )
     const val READ_POLICY = "Ler a política de privacidade completa"
     const val CONSENT_CHECK = "Autorizo o tratamento dos meus dados de saúde para o acompanhamento com a minha nutricionista."

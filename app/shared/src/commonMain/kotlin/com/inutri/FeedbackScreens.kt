@@ -92,7 +92,7 @@ private fun QuestionCard(question: Question, state: FeedbackUiState, controller:
     val body = LocalBody.current
     val answer = state.answers[question.key]
     Column(
-        Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).border(1.dp, Brand.Line, RoundedCornerShape(18.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).border(1.dp, Brand.Border, RoundedCornerShape(18.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         val optional = question is Question.Text || question is Question.Number
@@ -144,7 +144,7 @@ private fun ChipRow(options: List<Pair<String, String>>, picked: Set<String>, sm
                 Modifier
                     .then(if (small) Modifier.size(30.dp) else Modifier.weight(1f).heightIn(min = 40.dp))
                     .background(if (on) Brand.Rind else Brand.Cream, if (small) CircleShape else RoundedCornerShape(99.dp))
-                    .border(1.dp, if (on) Brand.Rind else Brand.Line, if (small) CircleShape else RoundedCornerShape(99.dp))
+                    .border(1.dp, if (on) Brand.Rind else Brand.Border, if (small) CircleShape else RoundedCornerShape(99.dp))
                     .clickable(role = Role.RadioButton) { onPick(value) }
                     .semantics { selected = on }
                     .padding(horizontal = if (small) 0.dp else 8.dp, vertical = if (small) 0.dp else 10.dp),
@@ -168,7 +168,7 @@ private fun TextArea(value: String, onChange: (String) -> Unit) {
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp)
             .background(Brand.Cream, RoundedCornerShape(14.dp))
-            .border(1.dp, Brand.Line, RoundedCornerShape(14.dp))
+            .border(1.dp, Brand.Border, RoundedCornerShape(14.dp))
             .padding(12.dp),
     )
 }
@@ -190,7 +190,7 @@ private fun ColumnScope.KeepingPage(state: FeedbackUiState, go: (suspend Feedbac
     }
     for (row in state.keeping + state.choices) {
         Column(
-            Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).border(1.dp, Brand.Line, RoundedCornerShape(18.dp)).padding(16.dp),
+            Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).border(1.dp, Brand.Border, RoundedCornerShape(18.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -205,17 +205,19 @@ private fun ColumnScope.KeepingPage(state: FeedbackUiState, go: (suspend Feedbac
     }
 }
 
-/** Light green, honey or a neutral beige: three states, never red (brand tone). */
+/** Light green, honey or cream with a border: three states, never red (brand tone). */
 @Composable
 internal fun StateChip(state: FeedbackState) {
     val background = when (state) {
         FeedbackState.CorreuBem -> Brand.LightGreen
         FeedbackState.AConstruir -> Brand.Honey
-        FeedbackState.FicouParaAProxima -> Brand.Line
+        FeedbackState.FicouParaAProxima -> Brand.Cream
     }
     BasicText(
         state.label,
-        Modifier.background(background, RoundedCornerShape(99.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
+        Modifier.background(background, RoundedCornerShape(99.dp))
+            .then(if (state == FeedbackState.FicouParaAProxima) Modifier.border(1.dp, Brand.Border, RoundedCornerShape(99.dp)) else Modifier)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         LocalBody.current.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Brand.Seed),
     )
 }
