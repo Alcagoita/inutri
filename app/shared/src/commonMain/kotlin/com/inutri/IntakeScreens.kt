@@ -150,7 +150,7 @@ private fun LeaveUnsaved(state: IntakeUiState, onBack: () -> Unit) {
 private fun Progress(step: IntakeStep) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for (each in IntakeStep.entries) {
-            Box(Modifier.weight(1f).height(6.dp).background(if (each <= step) Brand.Rind else Brand.Line, RoundedCornerShape(99.dp)))
+            Box(Modifier.weight(1f).height(6.dp).background(if (each <= step) Brand.Rind else Brand.Border, RoundedCornerShape(99.dp)))
         }
     }
 }
@@ -202,7 +202,7 @@ private fun AddMeal(names: List<String>, controller: IntakeController) {
 private fun AddChip(label: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(99.dp)
     Box(
-        Modifier.heightIn(min = 44.dp).background(Color.White, shape).border(1.dp, Brand.Line, shape)
+        Modifier.heightIn(min = 44.dp).background(Color.White, shape).border(1.dp, Brand.Border, shape)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
