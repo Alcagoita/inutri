@@ -310,7 +310,7 @@ internal fun Field(label: String?, value: String, onChange: (String) -> Unit, ke
             visualTransformation = if (secret && !shown) PasswordVisualTransformation() else VisualTransformation.None,
             modifier = Modifier.fillMaxWidth()
                 .background(Color.White, RoundedCornerShape(14.dp))
-                .border(1.dp, Brand.Line, RoundedCornerShape(14.dp)),
+                .border(1.dp, Brand.Border, RoundedCornerShape(14.dp)),
             decorationBox = { inner ->
                 Row(
                     Modifier.padding(start = 16.dp, end = if (secret) 4.dp else 16.dp),

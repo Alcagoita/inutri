@@ -111,11 +111,23 @@ class BookingTest {
         assertEquals("O teu pedido para 12 de dezembro às 10h, online, não pôde ser aceite. Podes pedir outra hora.", BookingTexts.notice(online, lisbon))
         val cancelled = appointment("c", "2026-12-12T10:00:00Z", AppointmentStatus.Cancelled, byProfessional = true, location = null)
         assertEquals(
-            "A tua consulta de 12 de dezembro às 10h foi cancelada pela tua nutricionista. Podes pedir outra hora.",
+            "A tua consulta de 12 de dezembro às 10h foi desmarcada pela tua nutricionista. Podes pedir outra hora.",
             BookingTexts.notice(cancelled, lisbon),
         )
         // The professional's message never goes into a notice.
         assertFalse(BookingTexts.notice(confirmed, lisbon).contains("Texto inventado"))
+    }
+
+    @Test
+    fun statusLabelsAndMessageTitleFollowTheBrandReview() {
+        assertEquals(
+            listOf("Pedido", "Confirmada", "Não confirmada", "Desmarcada"),
+            listOf(AppointmentStatus.Requested, AppointmentStatus.Confirmed, AppointmentStatus.Declined, AppointmentStatus.Cancelled)
+                .map { BookingTexts.statusLabel(it) },
+        )
+        assertEquals("Mensagem da tua nutricionista", BookingTexts.MESSAGE)
+        // The note on the plan keeps its own title.
+        assertEquals("Nota da tua nutricionista", HomeTexts.NOTE_TITLE)
     }
 
     @Test

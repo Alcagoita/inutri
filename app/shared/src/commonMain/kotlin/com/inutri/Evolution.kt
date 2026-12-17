@@ -13,7 +13,7 @@ import kotlin.math.round
 enum class MeasureUnit(val db: String, val label: String) { Kg("kg", "kg"), Cm("cm", "cm"), Percent("percent", "%") }
 
 enum class MeasureKind(val db: String, val label: String) {
-    Weight("weight", "Peso"), Waist("waist", "Cintura"), Hip("hip", "Anca"),
+    Weight("weight", "Peso"), Waist("waist", "Perímetro da cintura"), Hip("hip", "Perímetro da anca"),
     FatMass("fat_mass", "Massa gorda"), MuscleMass("muscle_mass", "Massa muscular"),
 }
 
@@ -183,7 +183,7 @@ object EvolutionTexts {
     const val DOSES_CAPTION = "Doses de medicação registadas pela tua nutricionista"
     const val PENDING_CAPTION = "Círculo vazio: valor teu, por confirmar."
     const val MEASURES = "Medidas desde o início"
-    const val NO_DATA = "Ainda não há medidas. Quando tu ou a tua nutricionista registarem uma, aparece aqui."
+    const val NO_DATA = "Ainda não há medições. Quando tu ou a tua nutricionista registarem uma, aparece aqui."
     const val RECORD = "+ Registar medição"
     const val BY_YOU = "Registo teu"
     const val BY_PROFESSIONAL = "Registo da tua nutricionista"

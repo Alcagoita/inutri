@@ -253,4 +253,12 @@ class DataRequestRulesTest {
         val unknown = Json.parseToJsonElement("""{"kind":"outro","created_at":"2026-12-04T09:00:00+00:00"}""").jsonObject
         assertNull(dataRequestOf(unknown))
     }
+
+    @Test
+    fun theRightsPointSaysWhereToAskForDeletion() {
+        assertEquals(
+            "Podes pedir uma cópia dos teus dados ou pedir para apagar a conta em «Privacidade e os teus dados», quando quiseres.",
+            PrivacyTexts.CONSENT_POINTS.toMap().getValue("Os teus direitos"),
+        )
+    }
 }

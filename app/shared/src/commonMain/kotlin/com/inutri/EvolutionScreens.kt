@@ -128,7 +128,7 @@ private fun WeightChart(points: List<Point>, marks: List<DoseMark>, to: LocalDat
 
         for (mark in marks) {
             val mx = x(mark.day)
-            drawLine(Brand.Line, Offset(mx, top - 4.dp.toPx()), Offset(mx, bottom), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
+            drawLine(Brand.Lime, Offset(mx, top - 4.dp.toPx()), Offset(mx, bottom), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
             mark.label?.let { label ->
                 val text = measurer.measure(label, doseStyle)
                 val lx = (mx - text.size.width / 2).coerceIn(0f, size.width - text.size.width)
@@ -201,8 +201,8 @@ private fun ColumnScope.RecordForm(form: MeasurementForm, state: EvolutionUiStat
     Problem(state.problems[FormField.Day])
 
     NumberField("Peso (kg)", form.weight, state.problems[FormField.Weight]) { v -> controller.edit { it.copy(weight = v) } }
-    NumberField("Cintura (cm)", form.waist, state.problems[FormField.Waist]) { v -> controller.edit { it.copy(waist = v) } }
-    NumberField("Anca (cm)", form.hip, state.problems[FormField.Hip]) { v -> controller.edit { it.copy(hip = v) } }
+    NumberField("Perímetro da cintura (cm)", form.waist, state.problems[FormField.Waist]) { v -> controller.edit { it.copy(waist = v) } }
+    NumberField("Perímetro da anca (cm)", form.hip, state.problems[FormField.Hip]) { v -> controller.edit { it.copy(hip = v) } }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(EvolutionTexts.MASS_TITLE, style = body.copy(fontWeight = FontWeight.ExtraBold, color = Brand.Rind, fontSize = 16.sp))
@@ -213,7 +213,7 @@ private fun ColumnScope.RecordForm(form: MeasurementForm, state: EvolutionUiStat
                     unit.label,
                     Modifier.heightIn(min = 44.dp)
                         .background(if (on) Brand.LightGreen else Color.White, RoundedCornerShape(99.dp))
-                        .border(1.dp, if (on) Brand.Rind else Brand.Line, RoundedCornerShape(99.dp))
+                        .border(1.dp, if (on) Brand.Rind else Brand.Border, RoundedCornerShape(99.dp))
                         .clickable(role = Role.RadioButton) { controller.edit { it.copy(massUnit = unit) } }
                         .semantics { selected = on }
                         .padding(horizontal = 18.dp, vertical = 11.dp),
@@ -252,6 +252,6 @@ private fun DayButton(text: String, enabled: Boolean, onClick: () -> Unit) {
     BasicText(
         text,
         Modifier.heightIn(min = 44.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 12.dp),
-        LocalBody.current.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (enabled) Brand.Rind else Brand.Line),
+        LocalBody.current.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (enabled) Brand.Rind else Brand.SoftSeed),
     )
 }

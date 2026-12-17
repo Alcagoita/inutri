@@ -133,7 +133,7 @@ private fun TabPage(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun TabBar(current: Tab, onSelect: (Tab) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(Color.White).border(1.dp, Brand.Line).navigationBarsPadding()
+        Modifier.fillMaxWidth().background(Color.White).border(1.dp, Brand.Border).navigationBarsPadding()
             .padding(horizontal = 4.dp, vertical = 6.dp),
     ) {
         for (tab in Tab.entries) {
@@ -175,7 +175,7 @@ internal fun Card(background: Color = Color.White, onClick: (() -> Unit)? = null
     val shape = RoundedCornerShape(18.dp)
     Column(
         Modifier.fillMaxWidth().background(background, shape)
-            .then(if (background == Color.White) Modifier.border(1.dp, Brand.Line, shape) else Modifier)
+            .then(if (background == Color.White) Modifier.border(1.dp, Brand.Border, shape) else Modifier)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -249,7 +249,8 @@ private fun ReminderSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
         BasicText(ReminderTexts.SWITCH_LABEL, Modifier.weight(1f), body.copy(fontSize = 15.sp))
         BasicText(
             if (on) ReminderTexts.ON else ReminderTexts.OFF,
-            Modifier.background(if (on) Brand.Rind else Brand.Line, RoundedCornerShape(99.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.background(if (on) Brand.Rind else Brand.Cream, RoundedCornerShape(99.dp))
+                .border(1.dp, if (on) Brand.Rind else Brand.Border, RoundedCornerShape(99.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
             body.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (on) Brand.Cream else Brand.Seed),
         )
     }
