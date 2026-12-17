@@ -50,6 +50,7 @@ fun MainScreen(
     evolution: EvolutionController,
     privacy: PrivacyController,
     booking: BookingController,
+    intake: IntakeController,
     today: LocalDate,
     onSignOut: () -> Unit,
 ) {
@@ -57,21 +58,26 @@ fun MainScreen(
     val evolutionState by evolution.state.collectAsState()
     val feedbackState by feedback.state.collectAsState()
     val bookingState by booking.state.collectAsState()
+    val intakeState by intake.state.collectAsState()
     val zone = TimeZone.currentSystemDefault()
     val scope = rememberCoroutineScope()
     var inFeedback by rememberSaveable { mutableStateOf(false) }
     var inPrivacy by rememberSaveable { mutableStateOf(false) }
     var inPlan by rememberSaveable { mutableStateOf(false) }
     var inBooking by rememberSaveable { mutableStateOf(false) }
+    var inIntake by rememberSaveable { mutableStateOf(false) }
     if (inFeedback) return FeedbackScreen(feedback, onBack = { inFeedback = false })
     if (inPrivacy) return PrivacyScreen(privacy, onBack = { inPrivacy = false })
     if (inBooking) return BookingScreen(booking, zone, onBack = { inBooking = false })
+    if (inIntake) return IntakeScreen(intake, onBack = { inIntake = false })
     fun openFeedback(page: FeedbackPage) {
         inFeedback = true
         scope.launch { feedback.open(page) }
     }
     val openDocument: (PatientDocument) -> Unit = { scope.launch { home.open(it) } }
 
+    // The questionnaire her professional may have asked for since (INU-104).
+    LaunchedEffect(state.tab) { if (state.tab == Tab.Home) intake.load() }
     // Fresh every time she opens Progresso (the professional may have confirmed or added values)
     // or Hábitos (her latest feedback gives "O que estás a manter").
     LaunchedEffect(state.tab) {
@@ -90,6 +96,7 @@ fun MainScreen(
                 NoticeBox(state.notice)
                 when (state.tab) {
                     Tab.Home -> HomeTab(state, today, ::openFeedback, { on -> scope.launch { home.setReminders(on) } }, { inPrivacy = true }, onSignOut) {
+                        IntakeHomeCard(intakeState, onOpen = { inIntake = true })
                         BookingHomeCards(bookingState, zone, onOpen = { inBooking = true }, onSeen = { scope.launch { booking.dismissNotices() } })
                     }
                     Tab.Nutrition ->
@@ -202,7 +209,7 @@ private fun ColumnScope.HomeTab(
     setReminders: (Boolean) -> Unit,
     openPrivacy: () -> Unit,
     onSignOut: () -> Unit,
-    booking: @Composable () -> Unit,
+    cards: @Composable () -> Unit,
 ) {
     val body = LocalBody.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -216,7 +223,7 @@ private fun ColumnScope.HomeTab(
             BasicText(state.dose?.let(ReminderTexts::cardDose) ?: ReminderTexts.CARD_NO_DOSE, style = body.copy(fontSize = 15.sp))
         }
     }
-    booking()
+    cards()
     LinkCard("Como correu a tua semana?", "Feedback da semana") { openFeedback(FeedbackPage.Form) }
     LinkCard("O que estás a manter", "Os comportamentos que estás a conseguir manter") { openFeedback(FeedbackPage.Keeping) }
     if (state.onGlp1 && state.plan?.medicationWeekday != null) {

@@ -95,6 +95,7 @@ fun App(platform: PlatformServices) {
     val home = remember { HomeController(client?.let { SupabaseHome(it) }, platform.documents, platform.reminders, today) }
     val evolution = remember { EvolutionController(client?.let { SupabaseEvolution(it) }, today) }
     val booking = remember { BookingController(client?.let { SupabaseBooking(it) }) }
+    val intake = remember { IntakeController(client?.let { SupabaseIntake(it) }, today) }
     val state by controller.state.collectAsState()
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(ServerStatus.Checking) }
@@ -108,6 +109,7 @@ fun App(platform: PlatformServices) {
             home.reset()
             evolution.reset()
             booking.reset()
+            intake.reset()
             privacy.reset()
         }
     }
@@ -134,7 +136,7 @@ fun App(platform: PlatformServices) {
             is Screen.NewPassword -> NewPasswordScreen(state, screen.firstAccess, act = ::act)
             Screen.Locked -> LockedScreen(state, act = ::act)
             Screen.Consent -> ConsentScreen(state, onConsent = { agreed -> act { giveConsent(agreed) } }, onSignOut = { act { signOut() } })
-            Screen.Home -> MainScreen(home, feedback, evolution, privacy, booking, today()) { act { signOut() } }
+            Screen.Home -> MainScreen(home, feedback, evolution, privacy, booking, intake, today()) { act { signOut() } }
         }
     }
 }
@@ -293,12 +295,12 @@ internal fun Form(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-internal fun Field(label: String, value: String, onChange: (String) -> Unit, keyboard: KeyboardType, secret: Boolean = false) {
+internal fun Field(label: String?, value: String, onChange: (String) -> Unit, keyboard: KeyboardType, secret: Boolean = false) {
     val body = LocalBody.current
     // Not saveable on purpose: the password is hidden again whenever the screen changes (INU-60).
     var shown by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        BasicText(label, style = body.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp))
+        if (label != null) BasicText(label, style = body.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp))
         BasicTextField(
             value = value,
             onValueChange = onChange,
